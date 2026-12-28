@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moliya Lab</title>
+<style>
+:root{--ink:#0d1b3d;--mut:#56668a;--blue:#1546c8;--deep:#0a1f66;--sky:#3b9dff;--gold:#ffc83d;--card:#fff;--soft:#e6efff;--ok:#0f7a45;--okbg:#def5e8;--no:#b3261e;--nobg:#fde7e5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 system-ui,sans-serif;background:linear-gradient(165deg,var(--deep),var(--blue) 55%,var(--sky)) fixed;background-color:var(--blue)}
+main{max-width:640px;margin:auto;padding:18px 14px 96px}
+.head{color:#fff}.head h1{margin:2px 0;font-size:26px}.head p{margin:0;opacity:.85}
+h2{color:#fff;font-size:18px;margin:20px 0 6px}h3{margin:0 0 8px;font-size:17px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 8px 24px #06154033;animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.mut{color:var(--mut);font-size:14px}
+button,input{font:inherit;color:var(--ink)}
+button{cursor:pointer;background:var(--card);border:2px solid var(--soft);border-radius:14px;padding:11px 14px;transition:transform .1s}
+button:active{transform:scale(.97)}button:disabled{cursor:default}
+.primary{width:100%;border:0;background:var(--gold);font-weight:700;margin-top:8px}
+textarea{width:100%;font:inherit;padding:10px;border-radius:12px;border:2px solid var(--soft);background:#fff;color:var(--ink)}
+input{width:100%;padding:12px;border-radius:12px;border:2px solid var(--soft);margin:5px 0;background:#fff}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.sel{border-color:var(--blue);background:var(--soft)}.ok{background:var(--okbg);border-color:var(--ok)}.no{background:var(--nobg);border-color:var(--no)}
+.topic{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:9px 0;border:0;box-shadow:0 6px 16px #06154030}
+.topic:disabled{opacity:.6}
+.scene{position:relative;height:130px;border-radius:14px;overflow:hidden;margin:8px 0;transition:background 1s}.scene.sun{background:linear-gradient(#aee0ff 60%,#8fd17a 60%)}.scene.cloud{background:linear-gradient(#c3cede 60%,#a9bd8a 60%)}.scene.storm{background:linear-gradient(#66708a 60%,#8b8a70 60%)}
+.scene span{position:absolute;font-size:22px}.scene .sky1{right:10px;top:6px;font-size:30px;animation:bob 3s ease-in-out infinite}.scene .houses{position:absolute;left:0;right:0;bottom:36px;display:flex;justify-content:center;gap:4px;font-size:30px}.houses i{font-style:normal;animation:pop .6s ease both}
+.scene .walk{bottom:6px;left:-30px;animation:walk 11s linear infinite}@keyframes walk{from{left:105%}to{left:-12%}}@keyframes bob{50%{transform:translateY(6px)}}.scene .rise{bottom:40px;animation:rise 2.4s ease-in infinite}@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-70px);opacity:0}}.scene .queue{bottom:28px;font-size:16px}
+.talk{display:flex;gap:10px;align-items:flex-start}.face{font-size:46px;animation:bob 2.5s ease-in-out infinite}.bubble{flex:1;background:#eef3ff;border-radius:4px 16px 16px 16px;padding:10px;animation:pop .5s ease both}.bubble p{margin:6px 0 0}
+.paper{background:#f6f0df!important;text-align:center;animation:spin .8s ease both}.paper h2{margin:6px 0;font-family:Georgia,serif;color:#10244d}.paper small{color:#10244d}@keyframes spin{from{opacity:0;transform:rotate(-12deg) scale(.3)}}
+.step{animation:up .5s ease both}.alert{border:2px solid #ff8a3d;font-weight:700;animation:pop .5s ease both}.good{color:#0a8a45}.bad{color:#c62828}.why{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #e3e8f5}.why b{white-space:nowrap}
+.dots{display:flex;gap:6px}.dots i{flex:1;height:6px;border-radius:3px;background:#dbe4fb}.dots i.on{background:#1f5fd6}.dots i.now{background:#ffc83d}
+.clock{position:sticky;top:0;z-index:5;background:#ffc83d;color:#10244d;text-align:center;font-weight:800;padding:8px;border-radius:12px}.opt.sel{outline:3px solid #ffc83d;background:#fff3cc;color:#10244d}
+.ico{min-width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.bar{height:9px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--gold))}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.stats div{background:#ffffff26;color:#fff;border-radius:16px;padding:10px 4px;text-align:center;font-size:13px}.stats b{display:block;font-size:22px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.tabs button{white-space:nowrap}.tabs .sel{background:var(--gold);border-color:var(--gold)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;justify-content:center;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}nav button{flex:1;max-width:200px;font-size:14px;padding:10px 4px}nav[hidden]{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{font-size:14px}
+.big{font-size:54px;text-align:center;line-height:1.2}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:9px 5px;border-bottom:1px solid var(--soft)}tr.me{background:var(--soft);font-weight:700}
+.conf{position:fixed;top:-30px;font-size:24px;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+.more{margin-top:10px}.simple{margin-top:10px;background:var(--soft);border-radius:14px;padding:12px}.simple button{margin:0 6px 6px 0}
+.stage{min-height:74px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:34px;font-weight:700}.stage span{animation:pop .5s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.2) translateY(14px)}}
+.ring{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:auto}.ring:before,.orbit{content:"";position:absolute;inset:12%;border-radius:50%}.ring:before{border:3px dashed var(--sky)}
+.orbit{animation:spin 8s linear infinite;pointer-events:none}.orbit span{position:absolute;top:-14px;left:calc(50% - 12px);font-size:24px}@keyframes spin{to{transform:rotate(360deg)}}
+.node{position:absolute;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;font-size:28px;padding:0;line-height:1.1}.node small{display:block;font-size:10px;font-weight:700}.node:active{transform:translate(-50%,-50%) scale(.95)}
+.info{background:var(--soft);border-radius:12px;padding:12px;margin-top:10px;min-height:74px}
+.term{display:inline;border:0;background:none;padding:0;border-bottom:2px dotted var(--blue);border-radius:0;color:var(--blue)}.info[hidden]{display:none}.info{min-height:0}
+.sky{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;justify-content:center;min-height:96px;padding:12px;border-radius:14px;background:linear-gradient(#bfe0ff,#eef7ff 70%,#9fd68a 70%);font-size:38px}.sky span{animation:pop .6s ease both}
+
+.art{margin:-4px 0 10px}.art svg,.scene2 svg{display:block;width:100%;height:auto}.scene2{border-radius:14px;overflow:hidden;margin:8px 0}
+.bob{animation:fl 3.4s ease-in-out infinite}.grow{transform-box:fill-box;transform-origin:bottom;animation:gr .9s both}@keyframes gr{from{transform:scaleY(0)}}
+.draw{stroke-dasharray:400;animation:dr 2s both}@keyframes dr{from{stroke-dashoffset:400}}.flow{animation:fw 1.2s linear infinite}@keyframes fw{to{stroke-dashoffset:-34}}
+.drift{animation:df 9s ease-in-out infinite alternate}@keyframes df{to{transform:translateX(40px)}}.car{animation:dv 8s linear infinite}@keyframes dv{from{transform:translateX(-40px)}to{transform:translateX(340px)}}
+.rain{animation:rn .8s linear infinite}@keyframes rn{to{transform:translateY(60px);opacity:0}}.smoke{animation:sm 2.4s ease-out infinite}@keyframes sm{to{transform:translate(14px,-34px);opacity:0}}
+.rise2{transform-box:fill-box;transform-origin:bottom;animation:gr .8s both}
+.stats{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px}
+@media (prefers-reduced-motion:reduce){.bob,.grow,.draw,.flow,.drift,.car,.rain,.smoke,.rise2{animation:none}}
+.hero{position:relative;height:84px;margin:0 0 10px;overflow:hidden}.hero span{position:absolute;font-size:24px;animation:fl 3.6s ease-in-out infinite;top:26px}.hero .main{font-size:54px;left:calc(50% - 30px);top:6px}
+@keyframes fl{50%{transform:translateY(-14px) rotate(8deg)}}
+.game{text-align:center}.game .score{font-weight:700;margin:6px 0}.center{text-align:center}
+.chip{display:inline-block;margin:18px auto 6px;padding:18px 22px;border-radius:18px;background:#ffc83d;color:#12233f;font-weight:700;font-size:18px;box-shadow:0 8px 20px rgba(0,0,0,.18);transition:transform .5s ease-in,opacity .5s ease-in;animation:drop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes drop{from{transform:translateY(-40px) scale(.6);opacity:0}}
+.chip.shake{animation:sh .25s 2}@keyframes sh{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.bins{display:flex;gap:8px}.bin{flex:1;min-width:0;min-height:104px;border:3px dashed #9db7e8;border-radius:18px;background:#eef4ff;color:#12233f;padding:10px 4px}.bin .big{display:block;font-size:34px}.bin b{font-size:13px}
+.bin.hit{background:#d9f7e4;border-color:#1a9b55;animation:pop .4s}.bin.miss{background:#ffe1e1;border-color:#d33}@keyframes pop{50%{transform:scale(1.12)}}
+.stars span{font-size:52px;color:#d5dbe8;display:inline-block}.stars span.on{color:#ffb400;animation:drop .6s both}
+@media (prefers-reduced-motion:reduce){.hero span,.chip,.stars span.on{animation:none}}
+.card .stats{grid-template-columns:repeat(2,1fr)!important}.card .stats>div{background:#eef4ff}.card .stats b,.card .stats span{color:#12233f}.node2{border-left:4px solid #2f6fe4;margin:8px 0;padding:6px 12px;background:#eef4ff;border-radius:0 12px 12px 0;color:#12233f;text-align:left;animation:drop .5s both}.node2 p{margin:4px 0 0}</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav" hidden><button id="nHome">📚 Mavzular</button><button id="nCity">🏙 Shahrim</button><button id="nRank">🏆 Guruh reytingi</button></nav>
+<script>
+
+// ——— Soddaroq tushuntirish: [oddiy matn, [ [sahna, izoh], ... ]] — ma’ruza bandlari tartibida.
+var SIMPLE={1:[
+["Moliya — pulning qayerdan kelib, qayerga ketishi va buni kim qanday hal qilishi haqida.",[["👨‍👩‍👦 💵","Oilaga oylik keldi. Bu hali shunchaki pul."],["💵 ➡️ 🍞 🏠 🎓","Oila uni ovqat, uy va o‘qishga bo‘ldi."],["🤝 = 💡","Shu bo‘lish va kelishuv munosabati moliyadir."]]],
+["Bir qo‘l pulni bo‘ladi, ikkinchi ko‘z uni tekshiradi.",[["🎂","Daromadni bitta tort deb tasavvur qiling."],["🍰 🏛 🏢 👪","Taqsimlash: tortdan davlat, korxona va oilaga bo‘lak tegadi."],["🔍 🧾","Nazorat: har bo‘lak joyiga yetganini tekshirish."]]],
+["Siz bergan soliq sizga maktab va yo‘l bo‘lib qaytadi.",[["🧑 💵 ➡️ 🏛","Odamlar soliq to‘laydi."],["🏛 💰","Pul budjetda yig‘iladi."],["🏫 🏥 🛣","Undan maktab, shifoxona va yo‘l quriladi."]]]],
+5:[
+["Bugun qo‘lingizdagi pul ertaga va’da qilingan puldan qadrliroq.",[["🧑 💵","Sizda bugun 100 000 so‘m bor."],["💵 ➡️ 🏦 ➡️ 💵➕","Bankka qo‘ysangiz, ustiga foiz qo‘shiladi."],["🛒 📈","Narxlar oshsa, kutib turgan pulga kamroq narsa keladi."]]],
+["Pul qor yumalog‘iga o‘xshaydi: dumalagan sari kattalashadi.",[["⚪ 100","Boshida 100 so‘m, stavka 10% (namunaviy)."],["⚪ 110","1 yildan keyin 110 so‘m."],["⚪ 121","2-yilda foiz 110 ga hisoblanadi: 121 so‘m."]]],
+["Kelajakdagi pulni bugungi “ko‘zoynak” bilan ko‘rish.",[["📅 121","2 yildan keyin 121 so‘m va’da qilindi."],["⏪ ÷1,1 ÷1,1","Stavka 10% bo‘lsa, vaqtni orqaga qaytaramiz."],["📍 100","Bugungi qiymati 100 so‘m."]]]],
+7:[
+["Budjet — davlatning “hamyon rejasi”: qancha tushadi va qancha sarflanadi.",[["👪 📝","Oila oylik xarajatini oldindan rejalaydi."],["🏛 📝","Davlat ham xuddi shunday, faqat juda katta miqyosda."],["📅 ✅","Reja qabul qilinadi va ijrosi kuzatiladi."]]],
+["Kirim asosan soliqdan, chiqim esa jamiyat ehtiyojiga.",[["🧾 ➡️ 💰","Soliqlar hamyonga tushadi."],["💰","Pul bir joyga yig‘iladi."],["➡️ 🏫 🏥 🛡","Ta’lim, sog‘liqni saqlash, xavfsizlik va boshqalarga sarflanadi."]]],
+["Sarf kirimdan ko‘p bo‘lsa — taqchillik, kam bo‘lsa — profitsit.",[["💰 90  🛒 100","Kirim 90, chiqim 100."],["❗ −10","10 yetmaydi: taqchillik."],["🤝 💳","Farq ko‘pincha qarz hisobiga yopiladi."]]]]};
+// Ustoz videosi/audiosi havolasi: "mavzu:band" (band 0 dan). Masalan "1:0":"https://youtu.be/..."
+var MEDIA={};
+var SCHEME={
+1:{t:"Pul qayerga boradi?",n:[["👪","Uy xo‘jaliklari","Ishlab daromad oladi, soliq to‘laydi, jamg‘aradi va xarid qiladi."],["🏦","Banklar","Jamg‘armani yig‘ib, kreditga beradi."],["🏢","Korxonalar","Kredit va tushum hisobiga ishlab chiqaradi, ish haqi va soliq to‘laydi."],["🏛","Davlat","Soliq yig‘adi, ijtimoiy soha va infratuzilmaga sarflaydi."]]},
+5:{t:"Pulning vaqt bo‘ylab yo‘li",n:[["💵","Bugun","Qo‘lingizdagi summa: joriy qiymat (PV)."],["🏦","Omonat","Pul bankka qo‘yiladi va stavka bo‘yicha ishlaydi."],["➕","Foiz","Har yili foiz qo‘shiladi, keyingi yil unga ham foiz hisoblanadi."],["💰","Kelajak","Yig‘ilgan summa: kelajakdagi qiymat (FV)."]]},
+7:{t:"Budjet aylanishi",n:[["🧑‍💼","Soliq to‘lovchi","Fuqaro va korxonalar soliq to‘laydi."],["🏛","Budjet","Daromadlar yig‘iladi va xarajat rejalashtiriladi."],["🏫","Xarajat","Ta’lim, tibbiyot, infratuzilma va boshqalar moliyalashtiriladi."],["🌱","Natija","Sog‘lom va bilimli odamlar ko‘proq daromad topadi, soliq bazasi kengayadi."]]}};
+// [nazariya, oddiy tushuntirish, qayerda va qachon, natija va ehtiyot izohi, manba nomi, havola]
+var THEORY={
+1:[["R. Masgreyv: davlat moliyasining uch funksiyasi (1959)","Davlat moliyasi uch ishni bajaradi: resurslarni joylashtirish, daromadni qayta taqsimlash va iqtisodiyotni barqarorlashtirish.","AQSh, 2009: inqiroz paytida barqarorlashtirish uchun 787 mlrd dollarlik qonun qabul qilindi (ARRA).","Bu barqarorlashtirish funksiyasiga misol. Summa qonun qabul qilingandagi baho.","AQSh Kongressi tadqiqot xizmati (ARRA haqida)","https://apps.dtic.mil/sti/tr/pdf/ADA511045.pdf"]],
+5:[["Qattiq pul siyosati (monetarizm ta’siri)","Pul qimmatlashsa (stavka oshsa), qarz va xarid kamayadi, narxlar o‘sishi sekinlashadi.","AQSh, 1979–1983: Pol Volker rahbarligida Federal zaxira pul taklifini chekladi, stavka 19–20% gacha ko‘tarildi.","Inflyatsiya 1980-yilda 13,5% edi, 1983-yilda 3,2% atrofiga tushdi. Narxi: chuqur retsessiya va yuqori ishsizlik.","Sent-Luis Federal zaxira banki","https://www.stlouisfed.org/publications/page-one-economics/2012/10/01/the-great-inflation-a-historical-overview-and-lessons-learned"]],
+7:[["J. M. Keyns: inqirozda davlat xarajatini oshirish","Odamlar va korxonalar xarid qilmay qo‘ysa, davlat o‘zi ko‘proq sarflab, talabni ushlab turadi.","2008–2009 jahon inqirozi: Xitoy 2008-yil noyabrida 4 trln yuanlik rag‘batlantirish paketini e’lon qildi.","Iqtisodiy o‘sish 2009-yil oxiriga kelib tiklandi. Izoh: yangi mablag‘ 4 trln dan kamroq bo‘lgan (XVF bahosi: taxminan 2 trln).","Avstraliya G‘aznachiligi tahlili","https://treasury.gov.au/publication/chinese-macroeconomic-management-through-the-crisis-and-beyond/2011-01-chinese-macroeconomic-management-through-the-crisis-and-beyond/4-chinas-stimulus-package"],
+["Taklif iqtisodiyoti: soliqni soddalashtirish va yukni kamaytirish","Stavka past va sodda bo‘lsa, daromadni yashirish foydasi kamayadi, soliq bazasi kengayishi mumkin.","O‘zbekiston, 2019: jismoniy shaxslar daromad solig‘i yagona 12% qilib belgilandi.","Bu g‘oyaga yaqin amaliy misol. Keyingi o‘zgarishlarning hammasini faqat shu islohot bilan izohlab bo‘lmaydi.","Jahon banki blogi","https://blogs.worldbank.org/en/europeandcentralasia/improving-uzbekistan-public-finances"]]};
+var app=document.getElementById("app"),nav=document.getElementById("nav"),token="",ST=null;
+try{token=localStorage.getItem("ml2")||""}catch(e){}
+function keep(t){token=t;try{localStorage.setItem("ml2",t)}catch(e){}}
+var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRycHZ5bHp5ZHN3c3N0c2toc2VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MjkzMDksImV4cCI6MjExNDAwNTMwOX0.ofIyhPElb8-0d5CZASKqqky7awgfFMn-lPJzRu63zcQ";
+function api(act,p){p=p||{};p.token=token;
+ return fetch("https://trpvylzydswsstskhsei.supabase.co/functions/v1/api",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+KEY,apikey:KEY},body:JSON.stringify({act:act,p:p})})
+ .then(function(r){return r.json()},function(){throw new Error("Internet yo‘q yoki server javob bermadi.")})
+ .then(function(j){if(j.error)throw new Error(j.error);if(!("res" in j))throw new Error(j.message||"Server xatosi.");return j.res})}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function btn(text,cls,fn){var b=el("button",cls,text);b.onclick=fn;return b}
+function card(title){var c=el("div","card");if(title)c.appendChild(el("h3",null,title));return c}
+function add(p){for(var i=1;i<arguments.length;i++)p.appendChild(arguments[i]);return p}
+function head(t,s){var h=el("div","head");add(h,el("h1",null,t),el("p",null,s));return h}
+function show(){app.textContent="";for(var i=0;i<arguments.length;i++)app.appendChild(arguments[i]);window.scrollTo(0,0)}
+function oops(e){var m=card("⚠️ "+String(e.message||e).replace(/^Error: /,""));m.appendChild(btn("Bosh sahifa","primary",home));app.appendChild(m)}
+function party(){var s=["🎉","⭐","💎","🚀","🔥","💙"];for(var i=0;i<24;i++){var c=el("span","conf",s[i%s.length]);c.style.left=Math.random()*95+"vw";c.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(c);setTimeout(function(x){x.remove()},2600,c)}}
+function level(b){return b>=1200?"👑 Moliya ustasi":b>=700?"💎 Ekspert":b>=300?"🚀 Tahlilchi":b>=100?"📈 Izlanuvchi":"🌱 Boshlovchi"}
+function login(){nav.hidden=true;var c=card("👋 Keling, tanishamiz"),F=el("input"),I=el("input"),G=el("input"),P=el("input"),msg=el("p","mut");
+ F.placeholder="Familiya";I.placeholder="Ism";G.placeholder="Guruh (masalan, IQT-21)";P.placeholder="Shaxsiy kodingiz (4 raqam)";P.inputMode="numeric";P.hidden=true;
+ var go=btn("Boshlash 🚀","primary",function(){go.disabled=true;msg.textContent="Kutib turing…";
+  api("login",{f:F.value,i:I.value,g:G.value,pin:P.value}).then(function(r){go.disabled=false;
+   if(r.needPin){P.hidden=false;msg.textContent="Bu nom ro‘yxatda bor. Shaxsiy kodingizni yozing.";return}
+   keep(r.token);if(r.pin)welcome(r.pin);else home()}).catch(function(e){go.disabled=false;msg.textContent=String(e.message||e).replace(/^Error: /,"")})});
+ add(c,F,I,G,P,go,msg);show(head("💙 Moliya Lab","Har hafta yangi bosqich. Guruh lideri bo‘ling!"),c,btn("👨‍🏫 O‘qituvchi","",teacher))}
+function welcome(pin){var c=card();add(c,el("div","big","🔑"),el("h3",null,"Shaxsiy kodingiz: "+pin),el("p","mut","Yozib oling. Boshqa telefondan kirsangiz, shu kod so‘raladi."),btn("Yozib oldim","primary",home));show(c)}
+function home(){stopAll();if(!token)return login();api("state").then(function(s){ST=s;nav.hidden=false;
+ var quick=card("Tezkor bo‘limlar");add(quick,btn("❗ Xatolarim"+(s.mist?" ("+s.mist+")":""),"opt",mist),btn(s.exam?"📝 Nazorat ochiq! Topshirish":"📝 Nazorat","opt"+(s.exam?" sel":""),exam));
+ var go=card("🌍 Hayotdagi moliya");add(go,btn("🔎 Qaror ortida nima bor?","opt",whyHome),btn("🎓 Bitiruvdan keyingi 1 yil","opt",gradGame));var h=head("Salom, "+s.me.i+"! 👋",s.me.g+" · "+level(s.total)),st=el("div","stats");
+ var place=1+s.rank.filter(function(x){return x.ball>s.total}).length;
+ [[s.total,"📚 bilim bali"],[s.xp,"🎮 o‘yin bali"],[s.streak,"🔥 kun ketma-ket"],[s.total?place:"—","🏆 o‘rin"]].forEach(function(a){var d=el("div");add(d,el("b",null,a[0]),el("span",null,a[1]));st.appendChild(d)});
+ show(h,st);app.insertBefore(quick,app.children[2]||null);app.insertBefore(go,quick);
+ [["pre","🧭 Boshlang‘ich test","10 ta savol, ballga ta’sir qilmaydi. Hozir qayerda ekaningizni bilish uchun. Darsni boshlashdan oldin topshiring."],["post","🏁 Yakuniy test","10 ta savol, ballga ta’sir qilmaydi. Qancha o‘sganingizni ko‘rsatadi."]].forEach(function(x){if(!s.diag[x[0]])return;var d=card(x[1]);add(d,el("p",null,x[2]),btn("Boshlash","primary",function(){diag(x[0])}));app.insertBefore(d,quick)});
+ var nc=card("🎭 Reytingdagi nomim"),ni=el("input"),nm=el("p","mut",s.nick?"Hozir: "+s.nick:"Hozir ismingiz va familiyangizning bosh harfi ko‘rinadi.");ni.placeholder="Taxallus (ixtiyoriy)";ni.maxLength=20;add(nc,nm,ni,btn("Saqlash","",function(){api("nick",{text:ni.value}).then(home).catch(function(e){nm.textContent=ERR(e)})}));if(s.total&&place===1){var l=card("👑 Siz guruh lidersiz!");l.appendChild(el("p","mut","Shu o‘rinni saqlab qoling."));app.appendChild(l)}
+ app.appendChild(nc);if(s.week.length){var w=card("🚀 Haftaning eng faollari");s.week.forEach(function(x,i){w.appendChild(el("div",null,["🥇","🥈","🥉"][i]+" "+x.name+" · +"+x.ball+" ball"))});app.appendChild(w)}
+ app.appendChild(el("h2",null,"Semestr yo‘li"));
+ s.topics.forEach(function(t){var sum=0,extra=0;for(var k in t.done){if(REQ.indexOf(k)>=0)sum+=t.done[k];else extra+=t.done[k]}var ok=t.open&&t.ready,b=btn("","topic",function(){topic(t.n,"lec")});b.disabled=!ok;
+  var box=el("span");box.style.flex="1";box.appendChild(el("div",null,t.n+". "+t.name));
+  if(ok){var bar=el("div","bar"),i=el("i");i.style.width=sum/0.7+"%";bar.appendChild(i);add(box,bar,el("div","mut","Majburiy: "+sum+" / 70"+(extra?" · ⭐ qo‘shimcha: +"+extra:"")))}
+  else box.appendChild(el("div","mut",t.open?"🛠 Tayyorlanmoqda":"🔒 "+t.date.split("-").reverse().join(".")+" da ochiladi"));
+  add(b,el("span","ico",sum===70?"🏅":ok?ICONS[t.n-1]:t.n),box);app.appendChild(b)});
+ }).catch(function(e){if(/Qaytadan/.test(e.message||e)){keep("");login()}else oops(e)})}
+var REQ=["lec","test","w0","w1"];
+function diag(k){stopAll();api("diag",{k:k}).then(function(d){var ans=[];show(head(k==="pre"?"🧭 Boshlang‘ich test":"🏁 Yakuniy test","Bilmasangiz, taxmin qiling. Javoblar ko‘rsatilmaydi."));
+ d.qs.forEach(function(q,j){var c=card((j+1)+". "+q.q);question(c,q.o,function(o){ans[j]=o});app.appendChild(c)});
+ var note=el("p","head"),b=btn("Yuborish","primary",function(){if(ans.filter(Boolean).length<d.qs.length){note.textContent="Hamma savolga javob bering 🙂";return}b.disabled=true;api("diag",{k:k,ans:ans}).then(function(){var c=card("✅ Qabul qilindi");add(c,el("p",null,"Rahmat!"),btn("Bosh sahifa","primary",home));show(c)}).catch(function(e){b.disabled=false;note.textContent=ERR(e)})});
+ add(app,note,b,btn("← Bosh sahifa","",home))}).catch(oops)}
+// Darsda 10 daqiqalik muhokama savollari.
+var TALK={1:["Hamyonda zaxira qo‘ygan va qo‘ymagan talabaning holati keyingi oylarda nimasi bilan farq qildi?","Bugun o‘qishga kelayotib soliq puliga qilingan nimani ko‘rdingiz? Bu moliyaning qaysi funksiyasiga misol?","Moliya shahrida maktab tomini kechiktirish nimaga olib keldi? Davlat moliyasida shunga o‘xshash qaror qanday ko‘rinadi?"],
+5:["Nasiya qaysi holatda o‘zini oqlaydi, qaysi holatda yo‘q?","Omonat yillik 20%, narxlar o‘sishi 12% bo‘lsa (namunaviy), pulning xarid qobiliyati haqiqatda qancha oshadi?","Moliya shahrida asosiy stavkani o‘zgartirganlar: natija qachon va qanday ko‘rindi?"],
+7:["Moliya shahrida qaysi qaroringiz budjetga eng qimmatga tushdi va u o‘zini oqladimi?","Taqchillikni yopish uchun soliqni oshirasizmi, xarajatni qisqartirasizmi yoki qarz olasizmi? Nega?","Inflyatsiya, ishsizlik va qarz maqsadlaridan qaysi biriga erishish eng qiyin bo‘ldi? Nega?"]};
+function talkCard(n,timer){var c=card("💬 "+n+"-mavzu · 10 daqiqalik muhokama");TALK[n].forEach(function(q,k){c.appendChild(el("p",null,(k+1)+". "+q))});
+ if(timer){var clock=el("div","clock"),id,b=btn("⏱ 10 daqiqani boshlash","",function(){clearInterval(id);var end=Date.now()+600000;function tick(){var s=Math.max(0,Math.round((end-Date.now())/1000));clock.textContent=s?"⏱ "+Math.floor(s/60)+":"+("0"+s%60).slice(-2):"✅ Vaqt tugadi";if(!s)clearInterval(id)}tick();id=setInterval(tick,500);timers.push(id)});add(c,b,clock)}
+ else c.appendChild(el("p","mut","Darsgacha o‘ylab keling: javobingizni bitta misol bilan asoslang."));return c}
+var PARTS=[["lec","📖 Ma’ruza"],["test","✅ Test"],["wallet","👛 Hamyon"],["cards","⭐ Kartochka"],["case","⭐ Keys"],["task","⭐ Masala"],["game","⭐ O‘yin"],["scheme","⭐ Sxema"],["theory","⭐ Nazariya"],["city","⭐ Shahar"],["life","⭐ Hayotiy"],["talk","💬 Muhokama"],["sort","🕹 Saralash"]];
+PARTS.splice(3,0,PARTS.pop());
+var timers=[];
+function stopAll(){timers.forEach(clearInterval);timers=[];if(window.speechSynthesis)speechSynthesis.cancel()}
+function topic(n,part){stopAll();var free=part==="scheme"||part==="theory"||part==="city"||part==="wallet"||part==="life"||part==="talk"||part==="sort";(free?Promise.resolve({}):api("get",{n:n,part:part})).then(function(d){
+ var tabs=el("div","tabs"),extra=el("div","tabs"),isX=["lec","test","wallet"].indexOf(part)<0;PARTS.filter(function(p){return p[0]==="theory"?!!THEORY[n]:p[0]==="city"?[1,5,7].indexOf(n)>=0:true}).forEach(function(p,j){(j<3?tabs:extra).appendChild(btn(p[1],p[0]===part?"sel":"",function(){topic(n,p[0])}))});
+ extra.hidden=!isX;tabs.appendChild(btn("⭐ Qo‘shimcha",isX?"sel":"",function(){extra.hidden=!extra.hidden}));var both=el("div");add(both,tabs,extra);
+ var box=el("div");show(head(n+"-mavzu",ST.topics[n-1].name),art(n),el("p","head","Majburiy (≈20 daqiqa): Ma’ruza → Test → Hamyon. ⭐ qo‘shimcha."),both,box);VIEW[part](box,d,n)}).catch(oops)}
+function send(n,part,ans,box,then){api("submit",{n:n,part:part,ans:ans}).then(function(r){if(r.ball===r.max||(part==="task"&&r.ball))party();then(r)}).catch(oops)}
+var PRAISE=["Ofarin! 🌟","Siz buni uddaladingiz! 💙","Ajoyib fikrlash! 🧠","Lider shunday boshlaydi! 👑"];
+function result(r){var c=card();if(r.ball===r.max)c.appendChild(el("h3",null,PRAISE[Math.floor(Math.random()*PRAISE.length)]));
+ if(r.info&&r.info.length>1){var run=0,top=0;r.info.forEach(function(x){run=x.ok?run+1:0;top=Math.max(top,run)});if(top>1)c.appendChild(el("p",null,"🔥 Ketma-ket "+top+" ta to‘g‘ri javob!"))}add(c,el("div","big",r.ball===r.max?"🏆":r.ball?"👏":"💪"),el("h3",null,r.ball?"+"+r.ball+" ball! "+(r.ball===r.max?"Zo‘r natija!":"Yaxshi ketyapsiz!"):"Bu safar bo‘lmadi. Keyingisida albatta!"));return c}
+function closed(box,d){if(!d.done)return false;var c=card(d.score?"✅ Bajarilgan":"🔒 Yakunlangan");c.appendChild(el("p","mut","Yozilgan ball: "+d.score+" / "+d.max));box.appendChild(c);return true}
+function question(c,opts,pick){opts.forEach(function(o){var b=btn(o,"opt",function(){c.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");pick(o)});c.appendChild(b)})}
+function say(text,msg){var sp=window.speechSynthesis,v=sp&&sp.getVoices().filter(function(x){return /^uz/i.test(x.lang)})[0];
+ if(!v){msg.textContent="🔇 Bu qurilmada o‘zbekcha ovoz topilmadi. Matn va animatsiyadan foydalaning.";return}
+ sp.cancel();var u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.95;sp.speak(u)}
+function simple(n,k){var s=SIMPLE[n][k],box=el("div","simple"),stage=el("div","stage"),cap=el("p"),dots=el("p","mut"),msg=el("p","mut"),at=0,timer;
+ function draw(){stage.textContent="";s[1][at][0].split(" ").forEach(function(x,j){if(!x)return;var sp=el("span",null,x);sp.style.animationDelay=j*.18+"s";stage.appendChild(sp)});cap.textContent=s[1][at][1];dots.textContent=(at+1)+" / "+s[1].length}
+ function play(){clearInterval(timer);at=0;draw();timer=setInterval(function(){if(at<s[1].length-1){at++;draw()}else clearInterval(timer)},3200);timers.push(timer)}
+ add(box,el("p",null,"💡 "+s[0]),stage,cap,dots,btn("▶ Qayta ko‘rish","",play),btn("🔊 Eshitish","",function(){say(s[0]+" "+s[1].map(function(x){return x[1]}).join(" "),msg)}));
+ var url=MEDIA[n+":"+k];if(url){var a=el("a",null,"🎬 Ustoz tushuntiradi");a.href=url;a.target="_blank";a.rel="noopener";box.appendChild(a)}
+ box.appendChild(msg);play();return box}
+function scheme(box,n){var s=SCHEME[n],c=card("🔄 "+s.t),ring=el("div","ring"),info=el("div","info","👆 Belgini bosing"),nodes=[],timer;
+ var orbit=el("div","orbit");orbit.appendChild(el("span",null,"💵"));ring.appendChild(orbit);
+ function open(k){nodes.forEach(function(x,j){x.className="node"+(j===k?" sel":"")});info.textContent=s.n[k][1]+": "+s.n[k][2]}
+ s.n.forEach(function(x,k){var a=2*Math.PI*k/s.n.length-Math.PI/2,b=btn(x[0],"node",function(){clearInterval(timer);open(k)});b.setAttribute("aria-label",x[1]);b.style.left=50+38*Math.cos(a)+"%";b.style.top=50+38*Math.sin(a)+"%";var l=el("small",null,x[1]);b.appendChild(l);nodes.push(b);ring.appendChild(b)});
+ add(c,ring,info,btn("▶ Ketma-ket ko‘rsat","primary",function(){clearInterval(timer);var k=0;open(0);timer=setInterval(function(){if(++k<s.n.length)open(k);else clearInterval(timer)},3000);timers.push(timer)}));box.appendChild(c);if(n===5)credit(box)}
+function credit(box){var c=card("💳 Kreditni o‘zingiz sinang"),out=el("div"),F={};
+ [["p","Kredit summasi, mln so‘m",1,100,20],["r","Yillik stavka, %",10,40,24],["m","Muddat, oy",3,60,12]].forEach(function(x){var lab=el("label","mut",x[1]+": "),b=el("b"),i=el("input");i.type="range";i.min=x[2];i.max=x[3];i.value=x[4];i.oninput=draw;add(lab,b,i);F[x[0]]={i:i,b:b};c.appendChild(lab)});
+ function fm2(v){return Math.round(v).toLocaleString("ru-RU")}
+ function draw(){for(var k in F)F[k].b.textContent=F[k].i.value;var P=F.p.i.value*1e6,r=F.r.i.value/1200,m=+F.m.i.value,a=P*r/(1-Math.pow(1+r,-m));out.textContent="";
+  add(out,el("h3",null,"Oylik to‘lov: "+fm2(a)+" so‘m"),el("div","mut","Jami to‘lanadi: "+fm2(a*m)+" so‘m"),el("div","mut","Shundan foiz: "+fm2(a*m-P)+" so‘m"));var bar=el("div","bar"),i=el("i");i.style.width=P/(a*m)*100+"%";bar.appendChild(i);add(out,bar,el("div","mut","Chiziqning bo‘yalgan qismi — asosiy qarz, qolgani — foiz. Hisob namunaviy, annuitet usulida."))}
+ add(c,out);box.appendChild(c);draw()}
+function theory(box,n){THEORY[n].forEach(function(x){var c=card("🌍 "+x[0]);[["💡 Oddiy qilib: ",x[1]],["📍 Qayerda ishlatildi: ",x[2]],["📊 Natija: ",x[3]]].forEach(function(r){var p=el("p");add(p,el("b",null,r[0]),el("span",null,r[1]));c.appendChild(p)});
+  var a=el("a",null,"Manba: "+x[4]);a.href=x[5];a.target="_blank";a.rel="noopener";c.appendChild(a);
+  if(x[5].indexOf("treasury.gov.au")>0){var a2=el("a",null,"O‘sish bo‘yicha: Sent-Luis FZB tadqiqoti");a2.href="https://files.stlouisfed.org/files/htdocs/wp/2014/2014-007.pdf";a2.target="_blank";a2.rel="noopener";add(c,el("br"),a2)}
+  if(n===5){[["1980-yil inflyatsiyasi: 13,5%",100],["1983-yil inflyatsiyasi: 3,2%",24]].forEach(function(b){var bar=el("div","bar"),i=el("i");i.style.width=b[1]+"%";bar.appendChild(i);add(c,el("div","mut",b[0]),bar)})}
+  box.appendChild(c)})}
+// Qiyin so‘zlar: so‘z boshi -> bir jumlalik izoh.
+var TERMS=[["pul fondlari","Aniq maqsad uchun jamlab qo‘yilgan pullar."],["taqsimlash","Daromadni kimga qancha tegishini bo‘lib berish."],["funksiya","Bajaradigan vazifasi."],["inflyatsiya","Narxlarning umumiy va davomli oshishi."],["diskontlash","Kelajakdagi pulning bugungi qiymatini hisoblash."],["stavka","Foiz miqdori, masalan yiliga 20%."],["budjet","Ma’lum davrga mo‘ljallangan daromad va xarajat rejasi."],["taqchillik","Xarajat daromaddan ko‘p bo‘lib qolishi."],["profitsit","Daromad xarajatdan ko‘p bo‘lishi."],["soliq","Davlatga qonun bo‘yicha majburiy to‘lov."]];
+function rich(text,note){var d=el("div"),used={},re=new RegExp("("+TERMS.map(function(t){return t[0]}).join("|")+")[A-Za-z‘’]*","gi"),last=0,m;
+ while((m=re.exec(text))){var key=m[1].toLowerCase();if(used[key])continue;used[key]=1;d.appendChild(document.createTextNode(text.slice(last,m.index)));
+  (function(word,t){d.appendChild(btn(word,"term",function(){note.hidden=false;note.textContent="📘 "+t[0]+": "+t[1]}))})(m[0],TERMS.filter(function(t){return t[0]===key})[0]);last=re.lastIndex}
+ d.appendChild(document.createTextNode(text.slice(last)));return d}
+var ERR=function(e){return String(e.message||e).replace(/^Error: /,"")};
+function cityCard(s){var c=card("🏙 Mening shahrim · rivojlanish "+s.index+"/100"),sky=el("div","sky");(s.built.length?s.built:["🌱"]).concat(["🌳","🏡"]).forEach(function(x){sky.appendChild(el("span",null,x))});c.appendChild(sky);
+ meters(c,s.s);return c}
+function meters(c,s,was){[["🤝 Aholi ishonchi",s.trust,was&&was.trust,"/100",100,1],["📈 Inflyatsiya",s.pi,was&&was.pi,"%",30,-1],["👷 Ishsizlik",s.u,was&&was.u,"%",30,-1],["💳 Davlat qarzi",s.debt,was&&was.debt," mlrd",600,-1],["💰 Xazina",s.cash,was&&was.cash," mlrd",300,1]].forEach(function(m){
+ var bar=el("div","bar"),i=el("i");i.style.width=Math.min(100,m[1]*100/m[4])+"%";bar.appendChild(i);var d=was?Math.round((m[1]-m[2])*10)/10:0;var line=el("div","mut",m[0]+": "+m[1]+m[3]);if(d)line.appendChild(el("b",d*m[5]>0?"good":"bad","  "+(d>0?"▲ +":"▼ ")+d));add(c,line,bar)})}
+function city(){stopAll();api("city").then(function(s){var c=card("🗺 Shahar yillari");[1,5,7].forEach(function(n,k){c.appendChild(btn((k+1)+"-yil · "+n+"-mavzu · "+s.done[k]+"/4 chorak","opt",function(){topic(n,"city")}))});
+ var w=card("👛 Hamyon ta’siri");w.appendChild(el("p",null,"Zaxira "+som(s.wallet.s)+", qarz "+som(s.wallet.d)+". Yil boshida xazinaga: "+sign(s.wallet.bonus)+" mlrd."));
+ var top=card("🏆 Guruhdagi eng rivojlangan shaharlar");if(s.top.length)top.appendChild(table(s.top.map(function(x,i){return {cells:[i+1,x.name,x.index+"/100",x.n+" chorak"]}})));else top.appendChild(el("p","mut","Hali hech kim boshlamagan. Birinchi bo‘ling! 🚀"));
+ show(head("🏙 Moliya shahri","Siz hokimsiz: qaroringiz oqibati shaharda qoladi"),cityCard(s),c,w,top);
+ if(s.free){var t=card("🧪 Sinov rejimi");add(t,el("p",null,"Hamma yil ochiq: ma’ruza va test shart emas."),btn("🔄 O‘yinni qaytadan boshlash","",function(){api("reset").then(city).catch(oops)}));c.parentNode.insertBefore(t,c)}}).catch(oops)}
+var DIRS={up:"⬆️ tezlashadi",same:"➡️ deyarli o‘zgarmaydi",down:"⬇️ sekinlashadi"},WAS={up:"⬆️ tezlashdi",same:"➡️ deyarli o‘zgarmadi",down:"⬇️ sekinlashdi"};
+function stage(box,n){api("stage",{n:n}).then(function(d){box.textContent="";
+ var top=card("🏙 "+d.year+"-yil · "+Math.min(d.made+1,4)+"-chorak"),dots=el("div","dots");for(var q=0;q<4;q++)dots.appendChild(el("i",q<d.made?"on":q===d.made?"now":""));add(top,dots,scene(d.s,d.built));meters(top,d.s);box.appendChild(top);
+ if(d.scens){var sc=card("🎲 Qaysi shaharni boshqarasiz?");sc.appendChild(el("p","mut","Butun o‘yin shu sharoitdan boshlanadi. Raqamlar namunaviy."));d.scens.forEach(function(x,i){sc.appendChild(btn(x.n+": "+x.d+" Inflyatsiya "+x.v.pi+"%, ishsizlik "+x.v.u+"%, qarz "+x.v.debt+" mlrd.","opt",function(){sc.querySelectorAll(".opt").forEach(function(b){b.disabled=true});api("scen",{k:i}).then(function(){box.textContent="";stage(box,n)}).catch(oops)}))});box.textContent="";box.appendChild(sc);return}
+ if(d.scName)top.appendChild(el("p","mut","Ssenariy: "+d.scName));
+ if(d.made>=4){var e=card("🏁 Yil yakunlandi");goalList(e,d.goals);add(e,btn("Shahrimni ko‘rish 🏙","primary",city));box.appendChild(e);whatCard(box,d.whatif);return}
+ if(d.news)box.appendChild(el("div","card alert",d.news));
+ var pick={g:1,f:null,l:0,r:d.s.rate,t:d.s.tax,guess:null};
+ function group(c,label,key,opts){c.appendChild(el("h3",null,label));var row=el("div");opts.forEach(function(o){var b=btn(o[0],"opt",function(){pick[key]=o[1];row.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel")});if(pick[key]===o[1])b.classList.add("sel");row.appendChild(b)});c.appendChild(row)}
+ var ev=card("1-qadam. Sizga murojaat bor"),talk=el("div","talk");add(talk,el("div","face",d.card.a),add(el("div","bubble"),el("b",null,d.card.w),el("p",null,d.card.q)));ev.appendChild(talk);
+ group(ev,"Qaroringiz:","f",d.card.o.map(function(t,i){return [t,i]}));box.appendChild(ev);
+ var c=card("2-qadam. Dastaklaringiz");c.appendChild(el("p","mut","O‘zgartirmasangiz, hozirgi holat qoladi."));box.appendChild(c);
+ group(c,"🏗 Doimiy budjet xarajati","g",[["Tejamkor (90 mlrd)",0],["O‘rtacha (120 mlrd)",1],["Katta (150 mlrd)",2]]);
+ if(d.lever.r){group(c,"💳 Qarz","l",[["Qarz olmaymiz",0],["60 mlrd qarz olamiz",1],["40 mlrd qaytaramiz",-1]]);
+  group(c,"🏦 Asosiy stavka (Markaziy bank roli)","r",[["10%",10],["14%",14],["18%",18],["22%",22]])}
+ if(d.lever.t)group(c,"🧾 Daromad solig‘i (o‘yin stavkasi)","t",[["8%",8],["12%",12],["16%",16],["20%",20]]);
+ var g=card("3-qadam. O‘ylab ko‘ring: narxlar nima bo‘ladi?");g.appendChild(el("p",null,"Hozir inflyatsiya "+d.s.pi+"%, ya’ni narxlar yiliga shuncha oshyapti. Qaroringizdan keyin bu o‘sish qanday bo‘ladi?"));
+ group(g,"","guess",[["⬆️ Tezlashadi (foiz oshadi)","up"],["➡️ Deyarli o‘zgarmaydi","same"],["⬇️ Sekinlashadi (foiz kamayadi)","down"]]);
+ var tip=el("p","info","Odamlar va davlat ko‘proq pul sarflasa, narx tezroq oshadi (katta xarajat, past soliq, arzon kredit). Kam sarflasa, sekinlashadi.");tip.hidden=true;add(g,btn("💡 Yordam","more",function(){tip.hidden=!tip.hidden}),tip);box.appendChild(g);
+ var warn=el("p","head");add(box,btn("Qarorni tasdiqlash ✅","primary",function(){var go=this;if(pick.f===null||pick.guess===null){warn.textContent=pick.f===null?"1-qadamda qaror tanlang 👆":"3-qadamda narxlar haqidagi fikringizni belgilang 👆";return}go.disabled=true;
+  api("move",{n:n,k:d.made,g:pick.g,f:pick.f,l:pick.l,r:pick.r,t:pick.t,guess:pick.guess}).then(function(r){box.textContent="";
+   var paper=el("div","card paper");add(paper,el("small",null,"📰 SHAHAR GAZETASI"),el("h2",null,r.news));box.appendChild(paper);
+   var res=card("Nima bo‘ldi?");res.appendChild(scene(r.after));r.log.forEach(function(x,i){var p=el("p","step",x);p.style.animationDelay=i*.5+"s";res.appendChild(p)});meters(res,r.after,r.before);box.appendChild(res);
+   var fc=card(r.hit?"✅ To‘g‘ri o‘yladingiz! +1 ball":"🤔 Bu safar boshqacha chiqdi");add(fc,el("p",null,"Siz: narx o‘sishi "+DIRS[r.guess]+" dedingiz."),el("p",null,"Aslida: "+WAS[r.dir]+" ("+r.before.pi+"% → "+r.after.pi+"%)."),el("h3",null,"Nega? Narxga ta’sir qilganlar:"));
+   if(!r.why.length)fc.appendChild(el("p",null,"Narxni siljitadigan sezilarli sabab bo‘lmadi."));r.why.forEach(function(w){var row=el("div","why "+(w[1]>0?"bad":"good"));add(row,el("span",null,w[0]),el("b",null,(w[1]>0?"⬆️ +":"⬇️ ")+w[1]));fc.appendChild(row)});
+   fc.appendChild(el("p","mut","Musbat son narxni tezlashtiradi, manfiy son sekinlashtiradi. Hammasi qo‘shilib natijani beradi. Farq 0,5 dan kichik bo‘lsa, \"deyarli o‘zgarmadi\" hisoblanadi."));box.appendChild(fc);
+   if(r.goals){var gc=card("🏁 Yil maqsadlari (har biri 2 ball)");goalList(gc,r.goals);box.appendChild(gc)}
+   if(r.hit)party();box.appendChild(btn(d.made<3?"Keyingi chorak →":"Yil yakuni 🏁","primary",function(){box.textContent="";stage(box,n);window.scrollTo(0,0)}));window.scrollTo(0,0)}).catch(function(e){go.disabled=false;warn.textContent=ERR(e)})}),warn);
+ box.appendChild(el("p","head","O‘quv modeli: sonlar soddalashtirilgan. Haqiqiy hayotda stavkani hokim emas, Markaziy bank belgilaydi."))
+}).catch(function(e){var c=card("🔒 Hali yopiq");add(c,el("p",null,ERR(e)),btn("📖 Ma’ruzaga o‘tish","primary",function(){topic(n,"lec")}));box.appendChild(c)})}
+function whatCard(box,w){var c=card("🔀 Boshqasini tanlasam nima bo‘lardi?");box.appendChild(c);
+ var top=w.slice().sort(function(a,b){return b.gain-a.gain})[0];
+ c.appendChild(el("p","info",top.gain>0.5?"Eng ko‘p foyda beradigan o‘zgarish: "+top.q+"-chorak, “"+top.alt+"”.":"Bu yil voqealardagi tanlovlaringiz kuchli: birortasini almashtirish natijani sezilarli yaxshilamaydi."));
+ w.forEach(function(x){c.appendChild(el("h3",null,x.q+"-chorak · "+x.who));c.appendChild(el("p","mut","Siz: "+x.mine));c.appendChild(el("p",null,"Agar: "+x.alt));
+  var any=false;x.diff.forEach(function(m){if(Math.abs(m[1])<0.1)return;any=true;var row=el("div","why "+(m[1]*m[2]>0?"good":"bad"));add(row,el("span",null,m[0]),el("b",null,sign(m[1])));c.appendChild(row)});
+  c.appendChild(el("p","mut",(!any?"Yil oxirida farq deyarli yo‘q. ":"")+"Umumiy baho: "+sign(x.gain)+" ball (100 dan)."))});
+ c.appendChild(el("p","mut","Faqat shu voqeadagi tanlov almashtirildi, qolgan qarorlar o‘zgarmadi. Kechikkan oqibatlar ham hisoblandi. Bu o‘quv modeli, haqiqiy prognoz emas."))}
+function goalList(c,g){g.forEach(function(x){c.appendChild(el("p",null,(x[1]?"✅ ":"❌ ")+x[0]))})}
+// Xatolarim
+function mist(){stopAll();api("mistakes").then(function(m){show(head("❗ Xatolarim",m.list.length?"To‘g‘ri yechsangiz +3 ball va ro‘yxatdan chiqadi":"Hozircha xato yo‘q. Zo‘r! 🌟"));
+ m.list.forEach(function(x){var c=card(x.n+"-mavzu"),msg=el("p");c.appendChild(el("p",null,x.q));x.o.forEach(function(o){var b=btn(o,"opt",function(){api("fix",{n:x.n,k:x.k,ans:o}).then(function(r){if(r.ok){c.querySelectorAll(".opt").forEach(function(y){y.disabled=true});b.classList.add("ok");msg.textContent="✅ "+r.e+" +3 ball";party()}else{b.classList.add("no");b.disabled=true;msg.textContent="Hali emas. Yana bir o‘ylab ko‘ring."}}).catch(oops)});c.appendChild(b)});c.appendChild(msg);app.appendChild(c)});
+ app.appendChild(btn("← Bosh sahifa","primary",home))}).catch(oops)}
+// Nazorat
+function exam(){stopAll();api("exam").then(function(d){var c=card("📝 Nazorat");show(head("Rasmiy nazorat","Bir marta topshiriladi"),c,btn("← Bosh sahifa","",home));
+ if(d.done){c.appendChild(el("h3",null,"Natijangiz: "+d.score+" / "+d.max+" ball"));return}
+ if(!d.open){c.appendChild(el("p",null,"🔒 Hozir yopiq. O‘qituvchi ochganda topshirasiz."));return}
+ add(c,el("p",null,d.n+" ta savol, "+d.min+" daqiqa, eng ko‘pi "+d.max+" ball. Boshlagach vaqt to‘xtamaydi."),btn(d.started?"Davom ettirish":"Boshlash","primary",examRun))}).catch(oops)}
+function examRun(){api("examStart").then(function(d){var ans=[],sent=false,left=d.left,clock=el("div","clock"),list=el("div");show(clock,list);
+ d.qs.forEach(function(q,k){var c=card((k+1)+". "+q.q);question(c,q.o,function(o){ans[k]=o});list.appendChild(c)});
+ function send(){if(sent)return;sent=true;stopAll();api("examSend",{ans:ans}).then(function(r){var c=card("✅ Nazorat topshirildi");c.appendChild(el("h3",null,r.score+" / "+r.max+" ball"));if(r.late)c.appendChild(el("p",null,"Vaqt tugagandan keyin yuborildi."));show(c,btn("Bosh sahifa","primary",home))}).catch(function(e){sent=false;oops(e)})}
+ var armed=false;list.appendChild(btn("Topshirish","primary",function(){if(!armed&&ans.filter(Boolean).length<d.qs.length){armed=true;this.textContent="Javobsiz savol bor. Baribir topshirish";return}send()}));
+ var end=Date.now()+left*1000;function tick(){var s=Math.max(0,Math.round((end-Date.now())/1000));clock.textContent="⏱ "+Math.floor(s/60)+":"+("0"+s%60).slice(-2);if(!s)send()}tick();timers.push(setInterval(tick,500))}).catch(oops)}
+function sign(v){return v>0?"+"+v:String(v)}
+function som(x){return Math.round(x).toLocaleString("ru-RU")+" so‘m"}
+function passport(w){var c=card("👛 Moliyaviy pasportim");add(c,el("div",null,"💰 Zaxira: "+som(w.s)),el("div",null,"💳 Qarz: "+som(w.d)),el("h3",null,"Sof holat: "+som(w.s-w.d)));w.log.forEach(function(x){c.appendChild(el("div","mut","📌 "+x))});return c}
+function walletView(box,n){api("wallet").then(function(w){box.textContent="";var m=w.months.filter(function(x){return x.n===n})[0];box.appendChild(passport(w));var c=card("📅 "+n+"-mavzu oyi");box.appendChild(c);
+ if(!m.open){c.appendChild(el("p",null,"🔒 Avval oldingi mavzuning hamyon qarorlarini yakunlang."));return}
+ m.start.forEach(function(x){c.appendChild(el("p","info",x))});
+ if(!m.next){c.appendChild(el("p",null,"✅ Bu oy yakunlandi."));return}
+ c.appendChild(el("p",null,m.next.q));m.next.o.forEach(function(o){c.appendChild(btn(o,"opt",function(){c.querySelectorAll(".opt").forEach(function(x){x.disabled=true});
+  api("wmove",{n:n,k:m.made,ans:o}).then(function(r){if(r.good)party();c.appendChild(el("h3",null,r.good?"🌟 Aqlli qaror!":"💡 Saboq oldik"));c.appendChild(el("p",null,r.e));c.appendChild(btn("Davom etish →","primary",function(){walletView(box,n)}))}).catch(function(e){c.appendChild(el("p","mut",ERR(e)))})}))})}).catch(oops)}
+function lifeView(box,n,text){api("life",{n:n,text:text}).then(function(d){box.textContent="";var c=card("📝 Hayotiy topshiriq");c.appendChild(el("p",null,d.q));box.appendChild(c);
+ if(d.sent!=null){add(c,el("p","info",d.sent),el("p","mut",d.result==null?"⏳ O‘qituvchi ko‘rib chiqadi (tasdiqlansa +20 ball).":d.result?"✅ Tasdiqlandi: +20 ball":"❌ Tasdiqlanmadi. Darsda o‘qituvchi bilan ko‘rib chiqing."));return}
+ var t=el("textarea"),msg=el("p","mut","Shaxsiy yoki oilaviy ma’lumot yozmang. Namunaviy raqam ishlatsangiz ham bo‘ladi. Javob bir marta yuboriladi.");t.rows=5;t.placeholder="Javobingiz…";
+ add(c,t,btn("Yuborish","primary",function(){if(t.value.trim().length<20){msg.textContent="Kamida bir-ikki jumla yozing 🙂";return}lifeView(box,n,t.value)}),msg)}).catch(oops)}
+function bonusCard(box,n){var c=card("🎯 Bonus savol ⭐");box.appendChild(c);
+ function draw(r){c.textContent="";c.appendChild(el("h3",null,"🎯 Bonus savol ⭐"));
+  if(r.done){if(r.fresh){c.appendChild(el("p",null,r.ok?"✅ To‘g‘ri! +"+r.ball+" ball":"💪 Bu safar bo‘lmadi. To‘g‘ri javob: "+r.right));c.appendChild(el("p","mut",r.e));if(r.ok)party()}else c.appendChild(el("p","mut","Yakunlangan: +"+r.ball+" ball"));return}
+  if(r.q==null){c.appendChild(el("p",null,"Qaysi biriga kuchingiz yetadi? Tanlagach o‘zgartirib bo‘lmaydi. Xato uchun ball ayirilmaydi."));
+   [["🟢 Oson · +"+r.pts[0]+" ball",0],["🔴 Qiyin · +"+r.pts[1]+" ball",1]].forEach(function(o){c.appendChild(btn(o[0],"opt",function(){send({n:n,level:o[1]})}))});return}
+  c.appendChild(el("p",null,(r.level?"🔴 ":"🟢 ")+r.q));r.o.forEach(function(o){c.appendChild(btn(o,"opt",function(){send({n:n,ans:o})}))})}
+ function send(p){c.querySelectorAll("button").forEach(function(b){b.disabled=true});api("bonus",p).then(draw).catch(function(e){c.appendChild(el("p","mut",ERR(e)))})}
+ send({n:n})}
+var XS={},XC={};
+function F(a){return a.map(function(x){var p=x.split("|");return [p[0],p.slice(1).join("|")]})}
+function S4(n,list){XS[n]=list.map(function(x){return [x[0],F(x.slice(1))]})}
+function SC(n,t,nodes){XC[n]={t:t,n:nodes.map(function(x){return x.split("|")})}}
+S4(2,[["Siyosat — davlatning pul bo‘yicha o‘yin rejasi.","🎯 🏛|Davlat maqsad qo‘yadi.","💰 ➡️ 🏥 🏫|Pulni yo‘naltirishni hal qiladi.","📊 ✅|Natijani kuzatadi."],
+["Bir nechta dastak birga ishlaydi.","🧾 💸|Soliq va xarajat.","🏦 📉|Pul-kredit bilan muvofiqlik.","🤝 👵|Ijtimoiy yordam."],
+["Sovuqda pechni yoqamiz, issiqda o‘chiramiz.","🥶 🏭|Iqtisodiyot sovib qoldi.","🔥 💵|Xarajat ko‘paydi, soliq kamaydi.","🥵 🧯|Narx qizisa, sekinlatamiz."],
+["Strategiya — manzil, taktika — bugungi qadam.","🗺 🏔|Uzoq manzil tanlanadi.","👣 📅|Har yil kichik qadamlar.","🔄 🧭|Zarur bo‘lsa yo‘l tuzatiladi."]]);
+SC(2,"Siyosat aylanasi",["🎯|Maqsad|O‘sish, bandlik va narx barqarorligi.","🧰|Vosita|Soliq, xarajat, qarz.","⚙️|Ijro|Qaror amalga oshiriladi.","📊|Baholash|Natija o‘lchanadi va siyosat tuzatiladi."]);
+S4(3,[["Tizim — pulni bor joydan kerak joyga olib boruvchi quvurlar.","👵 💵|Kimdadir bo‘sh pul bor.","🕸 ➡️|Tizim uni yo‘naltiradi.","👨‍🔧 🏭|Kimdir undan ish ochadi."],
+["Uch katta a’zo: davlat, korxona, oila.","🏛|Davlat yig‘adi va taqsimlaydi.","🏢|Korxona ishlab chiqaradi.","👪|Oila ishlaydi va jamg‘aradi."],
+["Bank — o‘rtadagi ko‘prik.","👪 💰 ➡️ 🏦|Omonat keladi.","🏦 🔎|Bank tekshiradi.","🏦 ➡️ 🏢|Kredit beriladi."],
+["Ikki yo‘l bor: to‘g‘ridan yoki ko‘prik orqali.","🧑 ➡️ 📜 ➡️ 🏢|Obligatsiya olasiz.","🧑 ➡️ 🏦 ➡️ 🏢|Omonat qo‘yasiz.","⚖️ 🎲|Risk va daromad farq qiladi."]]);
+SC(3,"Pul yo‘li",["👪|Jamg‘aruvchi|Ortiqcha mablag‘i bor.","🏦|Vositachi|Yig‘adi va baholaydi.","🏢|Qarz oluvchi|Mablag‘ni ishga soladi.","🏛|Davlat|Qoida o‘rnatadi va nazorat qiladi."]);
+S4(4,[["Boshqaruv — pul kemasining ruli.","🎯|Qayerga borishni tanlaymiz.","🚢 💰|Resurs bilan yo‘lga chiqamiz.","🔍 🧭|Yo‘ldan chiqmaganini tekshiramiz."],
+["Reja — sarflashdan oldingi o‘ylash.","📝 💵|Daromadni yozamiz.","🧾 🛒|Xarajatni yozamiz.","✅ 📅|Muddat belgilaymiz."],
+["Prognoz — ob-havo, reja — soyabon.","🌦 🤔|Yomg‘ir yog‘ishi mumkin.","☂️ 📝|Soyabon olishga qaror qildik.","🔄 👀|Havo o‘zgarsa, rejani yangilaymiz."],
+["Tarozining ikki pallasi teng bo‘lsin.","💰 ⚖️ 🛒|Manba va xarajat.","🧺 🔒|Zaxira chetga qo‘yiladi.","⚡ 🛟|Kutilmagan holatda ishlatiladi."]]);
+SC(4,"Boshqaruv halqasi",["🗓|Rejalashtirish|Maqsad va smeta.","🧩|Tashkil etish|Mas’ullar va muddat.","📒|Hisob|Har operatsiya yoziladi.","🔍|Nazorat|Reja va haqiqat solishtiriladi."]);
+S4(6,[["Nazorat — pul yo‘qolib ketmasligi uchun ko‘z.","💰 👀|Pulni kuzatamiz.","🧾 🔎|Hujjatni tekshiramiz.","✅ 🛡|Xato oldi olinadi."],
+["Ovqatni pishirishdan oldin, paytida va keyin tatiymiz.","⏮ 🧂|Oldin: mahsulotni tekshirish.","⏯ 🍲|Jarayonda: ta’mini ko‘rish.","⏭ 🍽|Keyin: natijani baholash."],
+["Uch xil tekshiruvchi.","🏛 🔎|Davlat organi.","🏢 📋|Tashkilotning o‘zi.","🧑‍💼 📑|Mustaqil auditor."],
+["Chek bo‘lmasa, isbot yo‘q.","🛒 🧾|Har xaridga hujjat.","📢 💻|Hisobot ochiq.","👥 👀|Ko‘pchilik ko‘rsa, yashirish qiyin."]]);
+SC(6,"Tekshiruv yo‘li",["📝|Smeta|Xarajat oldidan asoslanadi.","💸|To‘lov|Limit va hujjat tekshiriladi.","📒|Hisobot|Sarf qayd etiladi.","🔎|Audit|To‘g‘riligi baholanadi."]);
+S4(8,[["Budjet tizimi — katta va kichik hamyonlar oilasi.","👛 🏛|Markaziy hamyon.","👜 🏙|Viloyat hamyonlari.","👝 🏘|Tuman hamyonlari."],
+["Davlat budjeti bir necha qavatdan iborat.","🏛|Respublika budjeti.","🏞|Qoraqalpog‘iston budjeti.","🏙|Mahalliy budjetlar."],
+["Katta aka kichigiga yordam beradi.","🏘 📉|Hududda daromad yetmaydi.","🏛 💸 ➡️ 🏘|Transfert beriladi.","🏫 ✅|Maktablar ishlaydi."],
+["Budjet yili — to‘rt bekatli yo‘l.","✍️|Loyiha.","🗳|Tasdiqlash.","⚙️ 📊|Ijro va hisobot."]]);
+SC(8,"Budjet jarayoni",["✍️|Loyiha|Daromad va xarajat hisoblanadi.","🏛|Tasdiqlash|Vakillik organi ko‘rib chiqadi.","⚙️|Ijro|Mablag‘ yo‘naltiriladi.","📊|Hisobot|Natija e’lon qilinadi."]);
+S4(9,[["Ustiga yozuvi bor alohida quticha.","📦 🏷|Qutiga maqsad yoziladi.","💵 ➡️ 📦|Pul muntazam tushadi.","🔒 🎯|Faqat shu maqsadga ishlatiladi."],
+["Bugun ishlayotganlar keksalarga yordam beradi.","👷 💵|Ish haqidan ajratma.","📦 👵|Jamg‘armaga tushadi.","👵 ✅|Pensiya to‘lanadi."],
+["Alohida quti — tartib, lekin juda ko‘p quti — chalkashlik.","📦 ✅|Maqsad aniq.","📦📦📦📦 🤯|Pul bo‘linib ketadi.","⚖️|Muvozanat kerak."],
+["Kirim va chiqimni yillar bo‘yicha kuzatamiz.","👷👷👷 👵|Ko‘p ishlovchi: yengil.","👷 👵👵|Kam ishlovchi: og‘ir.","📈 📅|Oldindan hisob-kitob kerak."]]);
+SC(9,"Pensiya aylanasi",["👷|Ishlovchi|Daromad topadi.","💵|Ajratma|Jamg‘armaga o‘tkaziladi.","📦|Jamg‘arma|Hisob yuritiladi.","👵|Pensioner|To‘lov oladi."]);
+S4(10,[["Davlat ham qarz oladi va qaytaradi.","🏛 🙏|Pul yetmayapti.","🤝 💵|Qarz oladi.","📅 💸|Keyin qaytaradi."],
+["Qarz uyning ichidan yoki tashqarisidan.","👪 ➡️ 📜 ➡️ 🏛|Aholi obligatsiya oladi.","🌍 ➡️ 🏛|Xorijdan kredit.","💱 ⚠️|Valyuta riski bor."],
+["Qarzning dumi bor — foiz.","💰 100|Qarz olindi.","➕ 📈|Foiz qo‘shildi.","🧾 🔜|Keyingi budjet to‘laydi."],
+["Sigir sotib olsang sut beradi, bayram qilsang tugaydi.","💵 ➡️ ⚡|Elektr tarmog‘i.","🏭 💰|Daromad keldi, qarz yopildi.","💵 ➡️ 🎆 ❌|Bayram: qarz qoldi."]]);
+SC(10,"Qarz aylanishi",["📜|Qarz olish|Obligatsiya yoki shartnoma.","🏗|Sarflash|Loyihaga yo‘naltirish.","💸|Xizmat|Foiz va asosiy qarz to‘lovi.","🧾|Manba|Soliq va loyiha daromadi."]);
+S4(11,[["Oila — kichik davlat: kirim va chiqimi bor.","👪 💼|Daromad topiladi.","🛒 🏠|Sarflanadi.","🐖|Bir qismi saqlanadi."],
+["Avval kerakli, keyin yoqimli.","💵|Oylik keldi.","🍞 🏠 💡|Majburiy to‘lovlar.","🎬 👟|Qolganidan xohishlar."],
+["Zaxira — yiqilganda tushadigan yostiq.","🐖 ➕|Oz-ozdan yig‘amiz.","⚡ 🔧|Nimadir buzildi.","🛏 😌|Qarzsiz hal qildik."],
+["Yelkadagi qarz xaltasi qancha og‘ir?","🎒|Kichik to‘lov: yengil yuramiz.","🎒🎒🎒|Ko‘p to‘lov: qiynalamiz.","⚖️ 🔢|Daromadga nisbatini hisoblaymiz."]]);
+SC(11,"Oila puli aylanasi",["💼|Daromad|Ish haqi va boshqa manbalar.","🧱|Majburiy|Ovqat, uy, kommunal.","🐖|Jamg‘arma|Zaxira va maqsadlar.","🎈|Xohish|Qolgan mablag‘dan."]);
+S4(12,[["Hamma ozdan beradi, zarar ko‘rgan oladi.","👥 🪙|Ko‘pchilik to‘laydi.","🔥 🏠|Birovning uyi zarar ko‘rdi.","💰 ➡️ 🏠|Qoplama beriladi."],
+["Shartnomaning o‘z tili bor.","🏢 🛡|Sug‘urtalovchi.","🧑 🪙|Mukofot to‘laydi.","💥 ➡️ 💰|Hodisa bo‘lsa, qoplama."],
+["Zararning boshlanishi o‘zingizdan.","💥 10|Zarar 10.","✂️ 1|Franshiza 1.","🛡 9|Kompaniya 9 to‘laydi."],
+["Ba’zisi shart, ba’zisi ixtiyoriy.","🚗 📜|Haydovchi javobgarligi majburiy.","🏠 🤔|Uyni o‘zingiz hal qilasiz.","📖 ✅|Har holda shartni o‘qing."]]);
+SC(12,"Sug‘urta halqasi",["📝|Shartnoma|Risk va shartlar yoziladi.","🪙|Mukofot|Mijoz to‘laydi.","💥|Hodisa|Zarar qayd etiladi.","💰|Qoplama|Shartga ko‘ra to‘lanadi."]);
+S4(13,[["Bozorda olma emas, pul sotiladi.","💵 🏪|Pulini taklif qilganlar.","🤝 🏷|Narxi — foiz.","🏢 🙋|Pul kerak bo‘lganlar."],
+["Ega bo‘lasizmi yoki qarz berasizmi?","📈 🧩|Aksiya: bir bo‘lak egasisiz.","📜 🤝|Obligatsiya: qarz berdingiz.","🏦 🐖|Omonat: kelishilgan foiz."],
+["Pulingiz o‘sdi, narxlar-chi?","🐖 +20|Omonat 20 qo‘shdi.","🛒 +12|Narxlar 12 oshdi.","😊 ≈8|Haqiqiy o‘sish taxminan 8."],
+["Hamma tuxumni bir savatga solmang.","🧺 🥚🥚🥚|Bitta savat.","💥 😢|Tushsa, hammasi sinadi.","🧺🥚 🧺🥚 🧺🥚|Bo‘lsangiz, xavf kamayadi."]]);
+SC(13,"Bozor ishtirokchilari",["🐖|Investor|Mablag‘ qo‘yadi.","🏪|Birja va bank|Savdoni tashkil etadi.","🏢|Emitent|Qog‘oz chiqarib pul oladi.","👮|Regulyator|Qoidani nazorat qiladi."]);
+S4(14,[["Balans — korxonaning surati.","📦 💵|Nimasi bor.","💳|Kimga qarzi bor.","🏛|O‘ziniki qancha."],
+["Bu esa davr haqidagi video.","💰 ➕|Daromad keldi.","🧾 ➖|Xarajat ketdi.","✨ =|Sof foyda qoldi."],
+["Qarz eshik qoqsa, pul tayyormi?","💵💵 |Tez pulga aylanadigan aktiv.","💳 |Yaqin qarz.","⚖️ >1|Aktiv ko‘proq bo‘lsa, yaxshiroq."],
+["Har bir so‘m qancha foyda tug‘dirdi?","🌱 100|Mablag‘ qo‘yildi.","🌳 +15|Foyda keldi.","🏆 15%|Rentabellik."]]);
+SC(14,"Uch hisobot",["📒|Balans|Sanadagi holat.","📈|Foyda va zarar|Davr natijasi.","💧|Pul oqimi|Pul qayerdan keldi va ketdi.","🧮|Koeffitsient|Tahlil va solishtirish."]);
+S4(15,[["Pul chegaradan ham o‘tadi.","🇺🇿 📦 ➡️ 🌍|Tovar sotamiz.","🌍 💵 ➡️ 🇺🇿|Pul keladi.","🔁|Savdo, sarmoya, o‘tkazma."],
+["Dollar ham tovar kabi narxga ega.","💵 = 🏷|Kurs — dollarning narxi.","📈 😬|Narxi oshsa, import qimmat.","🌾 🙂|Eksportchiga qulayroq."],
+["Mamlakatning tashqi “daftari”.","📥|Kirgan pul.","📤|Chiqqan pul.","📒 ⚖️|Hammasi yozib boriladi."],
+["Xalqaro yordamchilar.","🏦 🧯|XVF: inqirozda barqarorlik.","🏗 🌱|Jahon banki: rivojlanish.","🤝 📋|Shartlar kelishiladi."]]);
+SC(15,"Tashqi pul oqimi",["📦|Eksport|Tovar chiqadi, pul kiradi.","🚢|Import|Tovar kiradi, pul chiqadi.","💸|O‘tkazma|Fuqarolar yuboradigan pul.","🏗|Investitsiya|Uzoq muddatli sarmoya."]);
+var XS4={1:["Resurs — ishga soladigan pulingiz.",F(["💼 🧾|Daromad va soliqdan yig‘iladi.","🐖|Bir qismi jamg‘ariladi.","🏗 🏫|Kerakli ishga sarflanadi."])],
+5:["Narx oshsa, pulning kuchi kamayadi.",F(["💵 🍞🍞🍞|Bugun uchta non olasiz.","📈 🏷|Narxlar oshdi.","💵 🍞🍞|Shu pulga endi ikkita."])],
+7:["Budjet — ochiq daftar.",F(["📒 👀|Hamma ko‘ra oladi.","🙋 💡|Fuqaro taklif beradi.","🗳 ✅|Ovoz bilan loyiha tanlanadi."])]};
+// ——— Chizilgan illyustratsiyalar (SVG, o‘zimiz chizgan).
+var A={
+coin:function(x,y,r,d){return '<g class="bob" style="animation-delay:'+(d||0)+'s"><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#ffc83d" stroke="#e09b00" stroke-width="3"/><circle cx="'+x+'" cy="'+y+'" r="'+r*.6+'" fill="none" stroke="#e09b00" stroke-width="2"/></g>'},
+bank:function(x,y,c){var s='<g transform="translate('+x+' '+y+')"><path d="M0 26 L38 0 L76 26 Z" fill="'+(c||"#fff")+'"/><rect x="4" y="28" width="68" height="6" fill="'+(c||"#fff")+'"/>';for(var i=0;i<4;i++)s+='<rect x="'+(10+i*16)+'" y="36" width="8" height="28" fill="'+(c||"#fff")+'"/>';return s+'<rect x="0" y="66" width="76" height="8" fill="'+(c||"#fff")+'"/></g>'},
+house:function(x,y,c){return '<g transform="translate('+x+' '+y+')"><path d="M0 24 L26 2 L52 24 Z" fill="#ff7a59"/><rect x="6" y="22" width="40" height="34" fill="'+(c||"#fff")+'"/><rect x="20" y="36" width="12" height="20" fill="#2f6fe4"/></g>'},
+man:function(x,y,c){return '<g transform="translate('+x+' '+y+')"><circle cx="12" cy="10" r="10" fill="#ffd3b0"/><path d="M0 48 q0 -26 12 -26 q12 0 12 26 Z" fill="'+(c||"#ff7a59")+'"/></g>'},
+bars:function(x,y){var h=[20,32,28,46,60],s='';h.forEach(function(v,i){s+='<rect class="grow" style="animation-delay:'+i*.15+'s" x="'+(x+i*16)+'" y="'+(y-v)+'" width="11" height="'+v+'" rx="3" fill="'+(i===4?"#ffc83d":"#8fd0ff")+'"/>'});return s},
+line:function(p){return '<path class="draw" d="'+p+'" fill="none" stroke="#7CFFB2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'},
+doc:function(x,y){return '<g transform="translate('+x+' '+y+')"><rect width="46" height="60" rx="6" fill="#fff"/><path d="M9 14h28M9 24h28M9 34h18" stroke="#2f6fe4" stroke-width="4"/><path d="M10 47l6 6l12-12" fill="none" stroke="#1a9b55" stroke-width="5"/></g>'},
+lens:function(x,y){return '<g class="bob"><circle cx="'+x+'" cy="'+y+'" r="22" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="6"/><path d="M'+(x+16)+' '+(y+16)+'l20 20" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g>'},
+shield:function(x,y){return '<g class="bob" transform="translate(0 0)"><path d="M'+x+' '+y+' l34 12 v22 q-4 30 -34 42 q-30 -12 -34 -42 v-22 Z" fill="#fff"/><path d="M'+(x-14)+' '+(y+36)+'l10 11l20-21" fill="none" stroke="#1a9b55" stroke-width="7"/></g>'},
+globe:function(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="42" fill="#8fd0ff"/><path d="M'+(x-42)+' '+y+'h84M'+x+' '+(y-42)+'v84" stroke="#fff" stroke-width="2"/><ellipse cx="'+x+'" cy="'+y+'" rx="20" ry="42" fill="none" stroke="#fff" stroke-width="2"/><path d="M'+(x-26)+' '+(y-18)+'q18-14 26 2q-6 16-18 8ZM'+(x+6)+' '+(y+12)+'q18-6 22 6q-10 18-18 8Z" fill="#1a9b55"/>'},
+arrow:function(p){return '<path class="flow" d="'+p+'" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="8 9" stroke-linecap="round"/>'}};
+function art(n){var c=A.coin,s=[
+function(){return A.arrow("M80 70 H130")+A.arrow("M195 70 H245")+A.man(45,42)+A.bank(125,32)+A.house(248,42)+c(105,40,10)+c(222,40,10,.5)},
+function(){return A.bank(30,35)+A.line("M130 90 L165 60 L195 72 L245 30")+c(275,45,18)+c(130,35,11,.4)},
+function(){return A.bank(122,4,"#fff")+A.man(30,58,"#7CFFB2")+A.house(248,50)+A.arrow("M60 68 Q95 30 118 40")+A.arrow("M202 40 Q235 30 265 52")+c(160,100,11)},
+function(){return A.doc(45,30)+A.bars(130,95)+A.man(250,45)+c(232,30,12,.3)},
+function(){return c(50,75,13)+c(110,65,18,.2)+c(185,55,24,.4)+c(265,45,30,.6)+A.arrow("M40 105 Q160 100 290 82")},
+function(){return A.doc(70,28)+A.lens(155,55)+A.doc(215,28)+c(40,85,11)},
+function(){return A.bank(122,25)+A.arrow("M55 40 L115 55")+A.arrow("M205 55 L265 40")+c(35,32,16)+A.house(265,55)+c(95,95,9,.3)},
+function(){return A.bank(122,0,"#ffc83d")+A.bank(30,48)+A.bank(214,48)+A.arrow("M125 55 L95 70")+A.arrow("M195 55 L225 70")},
+function(){return '<rect x="115" y="50" width="90" height="60" rx="10" fill="#fff"/><rect x="140" y="56" width="40" height="7" rx="3" fill="#2f6fe4"/>'+c(160,28,15)+c(135,86,11,.3)+c(172,88,13,.6)+A.man(50,55)+A.man(248,55,"#8fd0ff")},
+function(){return A.bank(35,32)+A.arrow("M118 55 H205")+A.arrow("M205 85 H118")+A.man(250,42,"#7CFFB2")+c(160,35,15)},
+function(){return A.house(120,35)+A.man(60,55)+A.man(195,55,"#8fd0ff")+A.man(230,62,"#7CFFB2")+c(280,35,14)+c(35,35,10,.5)},
+function(){return A.house(45,50)+A.shield(160,20)+A.house(225,50)+c(105,35,10)},
+function(){return A.bars(40,100)+A.line("M135 85 L170 55 L200 75 L235 40 L285 22")+c(150,30,13)+c(265,80,15,.4)},
+function(){return A.doc(40,28)+A.bars(120,100)+A.lens(245,50)},
+function(){return A.globe(160,58)+A.arrow("M50 45 Q100 5 130 30")+A.arrow("M190 30 Q230 5 275 45")+c(45,70,17)+c(278,70,17,.4)}][n-1]();
+ var d=el("div","art");d.innerHTML='<svg viewBox="0 0 320 116" role="img" aria-label="Mavzu rasmi">'+s+'</svg>';return d}
+// Jonli shahar: ko‘rsatkichlarga qarab rang, derazalar, mashinalar va ob-havo o‘zgaradi.
+function scene(s,built){var mood=s.trust>=60?0:s.trust>=40?1:2,sky=["#7ec8ff","#a9bbd0","#5c6480"][mood],o='<rect width="320" height="170" fill="'+sky+'"/>';
+ o+=mood===0?'<circle class="bob" cx="276" cy="30" r="17" fill="#ffd54a"/>':'<g class="drift" fill="'+(mood===1?"#fff":"#3d4460")+'"><ellipse cx="70" cy="28" rx="30" ry="12"/><ellipse cx="92" cy="22" rx="20" ry="13"/><ellipse cx="240" cy="36" rx="34" ry="12"/></g>';
+ if(mood===2)for(var r=0;r<18;r++)o+='<path class="rain" style="animation-delay:'+(r%6)*.12+'s" d="M'+(r*19+5)+' '+(40+(r%3)*14)+'l-4 10" stroke="#cfe0ff" stroke-width="2"/>';
+ var n=(built||[]).length,base=[[8,52],[46,70],[86,46],[124,84],[168,58],[210,74],[256,50],[290,62]];
+ base.forEach(function(b,i){var h=b[1]+Math.min(n,12)*1.5,ok=!(built&&built[built.length-1-i]==="🏚"),col=ok?["#fff","#ffe2b8","#d9e8ff","#ffd0c4"][i%4]:"#8a8f9e";o+='<rect class="rise2" style="animation-delay:'+i*.07+'s" x="'+b[0]+'" y="'+(132-h)+'" width="30" height="'+h+'" rx="3" fill="'+col+'"/>';
+  for(var y=132-h+8,k=0;y<122;y+=14,k++)for(var x=0;x<2;x++){var lit=(i*3+k*2+x)%10<s.trust/10;o+='<rect x="'+(b[0]+6+x*12)+'" y="'+y+'" width="6" height="7" fill="'+(lit?"#ffc83d":"#5b6b8c")+'"/>'}});
+ if(s.u<=10){o+='<rect x="236" y="96" width="44" height="36" fill="#b9562f"/><rect x="242" y="76" width="9" height="22" fill="#8c3f22"/>';for(var q=0;q<3;q++)o+='<circle class="smoke" style="animation-delay:'+q*.8+'s" cx="246" cy="72" r="6" fill="#eee"/>'}
+ o+='<rect y="132" width="320" height="38" fill="#3b4252"/><path d="M0 151H320" stroke="#fff" stroke-width="2" stroke-dasharray="14 12"/>';
+ var cars=s.trust>=60?3:s.trust>=40?2:1;for(var j=0;j<cars;j++)o+='<g class="car" style="animation-delay:'+(-j*2.6)+'s"><rect x="0" y="139" width="30" height="10" rx="4" fill="'+["#ff5a5f","#2f6fe4","#1a9b55"][j]+'"/><rect x="6" y="133" width="17" height="8" rx="3" fill="#dbe9ff"/><circle cx="7" cy="150" r="4" fill="#111"/><circle cx="23" cy="150" r="4" fill="#111"/></g>';
+ var t=function(x,y,e,cls){o+='<text x="'+x+'" y="'+y+'" font-size="17" class="'+(cls||"")+'">'+e+'</text>'};
+ if(s.pi>11){t(40,60,"💸","bob");t(190,45,"💸","bob");t(120,30,"📈","bob")}
+ if(s.u>11)t(12,166,"🧍🧍🧍🧍");if(mood===2){t(150,167,"🪧😠","bob")}else if(mood===0)t(150,167,"🚶🧒🚴","bob");
+ var w=el("div","scene2");w.innerHTML='<svg viewBox="0 0 320 170" role="img" aria-label="Shahar manzarasi">'+o+'</svg>';return w}
+// ——— Qaror ortida nima bor? Soddalashtirilgan iqtisodiy zanjirlar. “To‘g‘ri javob” yo‘q: har tanlovning narxi bor.
+var WHY=[
+{i:"🏦",t:"Kredit foizi pasaytirilsinmi?",p:"Qo‘shningiz: “Stavkani tushirishsin, kredit arzon bo‘lsin!”",o:["Ha, tushirilsin","Yo‘q, hozircha shunday qolsin"],
+ch:[["👛 Cho‘ntak","Kredit oylik to‘lovi kamayadi. Bu birinchi ko‘rinadigan foyda."],["🛒 Talab","Ko‘proq odam qarz olib, ko‘proq xarid qiladi."],["📈 Narxlar","Tovar shuncha ko‘paymasa, narxlar tezroq oshadi."],["💵 Pul qadri","Omonat foizi ham pasayadi, jamg‘arish foydasi kamayadi."],["🏛 Budjet","Iqtisodiyot jonlansa tushum oshishi mumkin, narx oshsa davlat xarajati ham qimmatlashadi."]],
+w:"Qarz oluvchilar, o‘sayotgan korxonalar",l:"Jamg‘aruvchilar, daromadi narxdan sekin o‘sadiganlar",q:"Inflyatsiya yuqori bo‘lsa va past bo‘lsa, javobingiz bir xil bo‘ladimi?"},
+{i:"💵",t:"Hammaning oyligi 30% oshirilsinmi?",p:"“Oylik oshsa, hamma boy bo‘ladi.”",o:["Ha, birdaniga oshirilsin","Yo‘q, unumdorlik bilan bosqichma-bosqich"],
+ch:[["👛 Cho‘ntak","Qo‘lga tegadigan pul darhol ko‘payadi."],["🏢 Korxona","Ish haqi xarajati oshadi, ayrimlari yollashni kamaytiradi."],["📈 Narxlar","Talab oshib, ishlab chiqarish ortmasa, narxlar ko‘tariladi."],["🧮 Real oylik","Xarid qobiliyati = oylik o‘sishi minus narx o‘sishi."],["🏛 Budjet","Budjet xodimlari oyligi uchun soliq yoki qarz kerak."]],
+w:"Qisqa muddatda ish haqi oluvchilar",l:"Narx oshsa, qat’iy daromadlilar va jamg‘aruvchilar",q:"Oylik va unumdorlik birga o‘ssa, zanjir qanday o‘zgaradi?"},
+{i:"⛽",t:"Yoqilg‘i narxi davlat tomonidan arzon ushlab turilsinmi?",p:"“Benzin arzon bo‘lsin, qolgani muhim emas.”",o:["Ha, arzon ushlab turilsin","Bozor narxi va muhtojlarga yordam"],
+ch:[["👛 Cho‘ntak","Arzon narx bugun xarajatni kamaytiradi."],["🚗 Kim ko‘p oladi?","Ko‘p yoqilg‘i ishlatadigan kishi subsidiyadan ko‘proq foyda oladi."],["🏛 Budjet","Narx farqini budjet qoplaydi: maktab va shifoxonaga kam qoladi."],["🏭 Taklif","Arzon narxda isrof ortadi, ishlab chiqaruvchi sarmoya kiritishga qiziqmaydi."],["🕳 Tanqislik","Taklif yetmasa, navbat va yashirin bozor paydo bo‘ladi."]],
+w:"Ko‘p iste’mol qiluvchilar",l:"Budjet xizmatlaridan foydalanuvchilar, kelajak soliq to‘lovchilar",q:"Muhtojni qanday aniqlash mumkin va buning narxi nima?"},
+{i:"🚗",t:"Chetdan keladigan tovarga boj oshirilsinmi?",p:"“O‘zimiznikini himoya qilish kerak.”",o:["Ha, boj oshirilsin","Yo‘q, raqobat ochiq qolsin"],
+ch:[["🏭 Mahalliy zavod","Raqobat kamayadi, sotuv va ish o‘rni saqlanishi mumkin."],["👛 Cho‘ntak","Chet tovari qimmatlashadi, mahalliy narx ham ko‘tarilishi mumkin."],["🔧 Sifat","Uzoq himoya sifatni yaxshilashga rag‘batni susaytiradi."],["🏛 Budjet","Boj tushumi oshishi yoki import kamayib, pasayishi mumkin."],["🌍 Javob chorasi","Sheriklar ham bizning eksportga to‘siq qo‘yishi mumkin."]],
+w:"Himoyalangan tarmoq va uning xodimlari",l:"Xaridorlar, import butlovchiga bog‘liq korxonalar",q:"Himoya muddati cheklansa, natija boshqacha bo‘ladimi?"},
+{i:"💱",t:"Dollar kursi sun’iy ushlab turilsinmi?",p:"“Kurs ko‘tarilmasin!”",o:["Ha, bir joyda ushlab turilsin","Kurs bozorda shakllansin"],
+ch:[["👛 Cho‘ntak","Import tovar narxi vaqtincha barqaror."],["🏦 Zaxira","Kursni ushlash uchun valyuta zaxirasi sotiladi."],["🌾 Eksport","Eksportchi kamroq so‘m oladi, raqobatbardoshligi pasayadi."],["🕳 Ikki kurs","Zaxira yetmasa, norasmiy kurs paydo bo‘ladi."],["💥 Keskin sakrash","Kechiktirilgan o‘zgarish birdan yuz berishi mumkin."]],
+w:"Qisqa muddatda importchilar va import xaridorlari",l:"Eksportchilar, keskin sakrash bo‘lsa hamma",q:"Barqaror kurs bilan qotirilgan kursning farqi nimada?"},
+{i:"🧾",t:"Soliq keskin kamaytirilsinmi?",p:"“Soliqni ikki baravar tushirish kerak.”",o:["Ha, keskin kamaytirilsin","Avval xarajat va bazani hisoblab, asta-sekin"],
+ch:[["👛 Cho‘ntak","Qo‘lda ko‘proq pul qoladi."],["🕶 Soya","Stavka pasaysa, daromad yashirish foydasi kamayishi mumkin."],["🏛 Budjet","Baza yetarlicha kengaymasa, tushum kamayadi."],["🏫 Xizmatlar","Yo xarajat qisqaradi, yo qarz olinadi."],["📈 Narxlar","Talab oshib, qarz ko‘paysa, narx bosimi kuchayadi."]],
+w:"Soliq to‘lovchilar, biznes",l:"Xarajat qisqarsa, budjet xizmatidan foydalanuvchilar",q:"Qaysi xarajatdan voz kechgan bo‘lardingiz?"},
+{i:"🏗",t:"Davlat qarz olib yirik loyiha qursinmi?",p:"“Qarz — yomon narsa.”",o:["Ha, loyiha o‘zini oqlasa","Yo‘q, faqat o‘z pulimizga"],
+ch:[["🏗 Bugun","Loyiha tezroq quriladi, ish o‘rni paydo bo‘ladi."],["💸 Foiz","Har yili budjetdan xizmat to‘lovi ketadi."],["⚡ Natija","Loyiha daromad bersa, qarzni o‘zi qoplaydi."],["💱 Valyuta riski","Qarz dollarda bo‘lsa, kurs oshishi yukni kattalashtiradi."],["👶 Kelajak","Foyda ham, to‘lov ham keyingi avlodga o‘tadi."]],
+w:"Loyiha samarali bo‘lsa, hozirgi va kelajak avlod",l:"Loyiha samarasiz bo‘lsa, soliq to‘lovchilar",q:"Loyiha samarasini oldindan kim va qanday tekshirishi kerak?"},
+{i:"🍞",t:"Non narxiga chek qo‘yilsinmi?",p:"“Narx oshmasin deb buyruq berilsin.”",o:["Ha, chek qo‘yilsin","Muhtojga yordam va taklifni oshirish"],
+ch:[["👛 Cho‘ntak","Do‘kondagi yozilgan narx past."],["🏭 Ishlab chiqaruvchi","Xarajat narxdan oshsa, kam ishlab chiqaradi."],["🕳 Tanqislik","Peshtaxta bo‘shaydi, navbat paydo bo‘ladi."],["🏴 Yashirin bozor","Haqiqiy narx norasmiy savdoda oshadi."],["🔁 Sifat","Vazn yoki sifat kamayishi mumkin."]],
+w:"Tovarni past narxda olishga ulgurganlar",l:"Navbatda qolganlar, ishlab chiqaruvchilar",q:"Narx cheklovi qisqa muddatga kerak bo‘ladigan holat bormi?"}];
+function whyHome(){stopAll();api("why").then(function(d){show(head("🔎 Qaror ortida nima bor?","Cho‘ntagingizdan budjet va inflyatsiyagacha"));
+ WHY.forEach(function(x,k){var b=btn(x.i+" "+x.t+(d.mine[k]!=null?"  ✅":""),"card opt",function(){whyCase(k)});app.appendChild(b)});app.appendChild(btn("← Bosh sahifa","",home))}).catch(oops)}
+function whyCase(k){stopAll();var x=WHY[k],c=card("1-qadam. Birinchi fikringiz");show(head(x.i+" "+x.t,"Soddalashtirilgan iqtisodiy zanjir"),c);add(c,el("p","info",x.p));
+ x.o.forEach(function(o,j){c.appendChild(btn(o,"opt",function(){c.querySelectorAll(".opt").forEach(function(b){b.disabled=true});this.classList.add("sel");api("why",{k:k,pick:j}).then(function(d){reveal(d.mine[k])}).catch(oops)}))});
+ function reveal(first){var z=card("2-qadam. Zanjirni oching"),at=0,next=btn("Keyin nima bo‘ladi? ⬇️","primary",step);app.appendChild(z);
+  function step(){var s=x.ch[at++],n=el("div","node2");add(n,el("b",null,s[0]),el("p",null,s[1]));z.insertBefore(n,next);if(at===x.ch.length){next.remove();end()}n.scrollIntoView({block:"nearest",behavior:"smooth"})}
+  z.appendChild(next);step();
+  function end(){var w=card("⚖️ Kim yutadi, kim yutqazadi?");add(w,el("p","why good","🙂 Yutadi: "+x.w),el("p","why bad","😟 Yutqazadi: "+x.l),el("h3",null,"🤔 "+x.q));app.appendChild(w);
+   var f=card("3-qadam. Endi fikringiz qanday?");f.appendChild(el("p","mut","Birinchi tanlovingiz: "+x.o[first]));x.o.forEach(function(o,j){f.appendChild(btn(o,"opt",function(){f.querySelectorAll(".opt").forEach(function(b){b.disabled=true});this.classList.add("sel");f.appendChild(el("p","info",j===first?"Fikringizda qoldingiz. Endi uni kim yutqazishini hisobga olib asoslang.":"Fikringiz o‘zgardi. Qaysi bo‘g‘in ta’sir qildi?"));api("why",{k:k,after:j}).catch(oops)}))});app.appendChild(f);app.appendChild(btn("← Boshqa savol","",whyHome))}}}
+// ——— Bitiruvdan keyingi 1 yil: oylik hayotiy vaziyatlar. Raqamlar namunaviy (so‘m).
+var GRAD=[
+{m:"Sentabr",i:"💼",q:"Ikki ish taklifi: rasmiy 4,0 mln yoki “qo‘lga” 4,8 mln, shartnomasiz.",o:[["Rasmiy ishga kiraman",{inc:4000000,flag:"legal"},"Staj, himoya va rasmiy daromad tarixi boshlandi."],["Shartnomasiz, ko‘prog‘ini olaman",{inc:4800000,flag:"gray"},"Qo‘lga ko‘proq. Ammo himoya yo‘q."]]},
+{m:"Oktabr",i:"📱",q:"Do‘stlaringiz yangi telefon oldi. 12 oylik nasiyada oyiga 900 000.",o:[["Eskisi ishlayapti, olmayman",{},"Do‘stlar bir oz hazillashdi, pul joyida."],["Nasiyaga olaman",{pay:900000},"Har oy 900 000 so‘m endi band."]]},
+{m:"Noyabr",i:"🐖",q:"Oylikdan qolgan puldan jamg‘arasizmi?",o:[["Har oy 800 000 ni avval ajrataman",{save:800000},"“Avval o‘zingga to‘la” odati."],["Ortsa yig‘aman",{},"Odatda ortmaydi."]]},
+{m:"Dekabr",i:"🎊",q:"Yil oxiri: katta davra, “hamma boradi”. Ulush 1,5 mln.",o:[["Imkonimga mos qatnashaman (500 000)",{cost:500000,mood:1},"Davra ham, budjet ham saqlandi."],["1,5 mln to‘layman",{cost:1500000,mood:2},"Kecha zo‘r o‘tdi, hamyon yengillashdi."]]},
+{m:"Fevral",i:"✍️",q:"Tanishingiz kreditiga kafil bo‘lishingizni so‘rayapti.",o:[["Muloyim rad etaman",{},"Noqulay, lekin birovning qarzi sizga o‘tmadi."],["Kafil bo‘laman",{flag2:"surety"},"“Hech narsa bo‘lmaydi” dedi."]]},
+{m:"Aprel",i:"🚀",q:"“Oyiga 25% kafolatli daromad” — guruhdoshingiz ham qo‘shilgan.",o:[["Kirmayman: bu piramida belgisi",{},"Ba’zilar ustingizdan kuldi."],["2 mln tikaman",{cost:2000000,flag3:"pyramid"},"Birinchi oy “foyda” ko‘rsatildi."]]},
+{m:"Iyun",i:"🏥",q:"Kutilmagan davolanish: 3 mln kerak.",o:[["To‘layman",{need:3000000},"Zaxira bo‘lsa zaxiradan, bo‘lmasa qarzdan."]]},
+{m:"Avgust",i:"📈",q:"Bir yil o‘tdi. Kasbiy kurs: 2 mln, ish haqini oshirishi mumkin.",o:[["Kursga boraman",{cost:2000000,flag4:"course"},"O‘zingizga sarmoya."],["Hozir emas",{},"Pul tejaldi, ko‘tarilish keyinga qoldi."]]}];
+function gradGame(){stopAll();var s={cash:0,debt:0,at:0,inc:4000000,pay:0,save:0,mood:0,f:{},log:[]},box=el("div");show(head("🎓 Bitiruvdan keyingi 1 yil","Oyiga 3 mln yashashga ketadi (namunaviy). Har qaroringiz keyin qaytadi."),box,btn("← Bosh sahifa","",home));
+ function money(v){return Math.round(v).toLocaleString("ru-RU")}
+ function spend(v){var p=Math.min(s.cash,v);s.cash-=p;s.debt+=v-p}
+ function panel(){var c=card(),g=el("div","stats");[[money(s.cash),"🐖 zaxira"],[money(s.debt),"💳 qarz"],[money(s.pay),"📅 oylik nasiya"],[s.at+"/"+GRAD.length,"🗓 voqea"]].forEach(function(a){var d=el("div");add(d,el("b",null,a[0]),el("span",null,a[1]));g.appendChild(d)});c.className="card";c.appendChild(g);return c}
+ function draw(){box.textContent="";box.appendChild(panel());if(s.at>=GRAD.length)return end();var x=GRAD[s.at],c=card(x.i+" "+x.m);c.appendChild(el("p",null,x.q));box.appendChild(c);
+  x.o.forEach(function(o){c.appendChild(btn(o[0],"opt",function(){c.querySelectorAll(".opt").forEach(function(b){b.disabled=true});this.classList.add("sel");var e=o[1],news=[];
+   if(e.inc)s.inc=e.inc;if(e.pay)s.pay+=e.pay;if(e.save)s.save=e.save;if(e.cost)spend(e.cost);if(e.need)spend(e.need);s.mood+=e.mood||0;["flag","flag2","flag3","flag4"].forEach(function(k){if(e[k])s.f[e[k]]=1});
+   // Voqealar orasi ~1,5 oy: yashash xarajati 3,0 mln, jamg‘arma odati bo‘lsa ortgan pul saqlanadi.
+   var left=s.inc-3000000-s.pay;if(left<0)spend(-left*1.5);else s.cash+=left*(s.save?1.5:0.45);
+   if(s.at===3&&s.f.gray){spend(2400000);news.push("⚠️ Shartnomasiz ishda oylik kechikdi: 2,4 mln yo‘qotdingiz, shikoyat qilishga hujjat yo‘q.")}
+   if(s.at===5&&s.f.surety){spend(4000000);news.push("💥 Tanishingiz to‘lamadi: kafil sifatida 4 mln siz to‘ladingiz.")}
+   if(s.at===6&&s.f.pyramid)news.push("🕳 “Loyiha” yopildi: 2 mln qaytmadi.");
+   if(s.at===7&&s.f.course){s.log.push("course");news.push("🎓 Kursdan keyin lavozim taklifi keldi: daromadingiz oshadi.")}
+   c.appendChild(el("p","info",o[2]));news.forEach(function(t){c.appendChild(el("p","why bad",t))});s.at++;c.appendChild(btn("Davom etish →","primary",draw))}))})}
+ function end(){var net=s.cash-s.debt,c=card(net>3000000?"🏆 Mustahkam start":net>=0?"🙂 Oyoqda turibsiz":"⚠️ Qarz bilan yakunlandi");add(c,el("div","big",net>3000000?"🏆":net>=0?"🙂":"💪"),el("p",null,"Sof holat: "+money(net)+" so‘m."),el("p",null,s.f.course?"Kasbiy o‘sish: daromad oshish yo‘lida.":"Daromad o‘tgan yilgidek qoldi."),el("h3",null,"🤔 Qaysi bitta qaroringizni o‘zgartirgan bo‘lardingiz va nega?"),btn("🔄 Boshqacha yashab ko‘rish","primary",gradGame));box.appendChild(c);if(net>3000000)party()}
+ draw()}
+
+var TALKX={"2":["Saylov oldidan xarajatni oshirish kimga foyda, kimga zarar?","Siz hukumat bo‘lsangiz, inflyatsiya va ishsizlikdan qaysi birini avval hal qilardingiz?","Strategiyasiz faqat taktika bilan ishlash nimaga olib keladi?"],"3":["Banklar bir kun ishlamasa, iqtisodiyotda nima to‘xtaydi?","Aksiya bilan obligatsiya orasida qaysi birini tanlardingiz va nega?","Qaysi bo‘g‘in qaysi biriga pul beradi? Bitta aylanani chizib ko‘rsating."],"4":["Reja nega ko‘pincha bajarilmaydi?","Zaxira juda katta bo‘lsa, bu ham muammomi?","Prognoz xato chiqsa, rejani qanday o‘zgartirasiz?"],"6":["Nazorat ko‘paysa, har doim yaxshimi?","Ochiq budjet ma’lumoti oddiy fuqaroga nima beradi?","Ichki nazorat bilan mustaqil auditning farqi qayerda ko‘rinadi?"],"8":["Barcha pul markazdan taqsimlansa, qanday kamchilik chiqadi?","Transfert hududni rivojlanishga undaydimi yoki qaram qiladimi?","Ochiq budjet loyihalarida ovoz berishning foydasi nima?"],"9":["Nega pensiya uchun yoshlikdan o‘ylash kerak?","Har bir muammo uchun alohida jamg‘arma tuzish to‘g‘rimi?","Aholi keksaysa, qanday yechimlar bor va har birining narxi nima?"],"10":["Bugungi qarzni kim to‘laydi?","Qarzsiz rivojlanish mumkinmi?","Ichki va tashqi qarzning qaysi biri xavfliroq va qaysi sharoitda?"],"11":["Talaba uchun necha oylik zaxira real?","“Bo‘lib to‘lash” oila budjetiga qanday ta’sir qiladi?","Oilada pul haqida ochiq gaplashish nega qiyin va foydali?"],"12":["Hodisa bo‘lmasa, sug‘urta puli “kuyib” ketadimi?","Majburiy sug‘urta kimni himoya qiladi?","Franshiza mijoz va kompaniyaga nima beradi?"],"13":["Nega yuqori foiz har doim ham foydali emas?","Diversifikatsiya qachon yordam bermaydi?","Real stavka manfiy bo‘lsa, odamlar nima qiladi?"],"14":["Foydali korxona nega bankrot bo‘lishi mumkin?","Likvidlik juda yuqori bo‘lsa, bu nimani bildiradi?","Investor qaysi koeffitsientga birinchi qaraydi va nega?"],"15":["So‘m qadrsizlanishi kimga foyda, kimga zarar?","Pul o‘tkazmalariga tayanish qanday xavf tug‘diradi?","Xalqaro qarz bilan investitsiyaning farqi nima?"]};
+var ICONS=["💰","🧭","🕸","🎛","⏳","🔍","🏛","🏗","🎯","🤝","🏠","🛡","🏪","📒","🌍"];
+Object.keys(XS).forEach(function(n){SIMPLE[n]=XS[n];SCHEME[n]=XC[n]});Object.keys(XS4).forEach(function(n){SIMPLE[n].push(XS4[n])});Object.keys(TALKX).forEach(function(n){TALK[n]=TALKX[n]});
+// Saralash o‘yini
+function sortGame(box,n){var c=card(),busy=false;c.className="card game";box.appendChild(c);
+ function draw(d){c.textContent="";add(c,el("h3",null,"🕹 "+d.t));var bar=el("div","bar"),i=el("i");i.style.width=d.made*100/d.total+"%";bar.appendChild(i);add(c,bar,el("div","score","✅ "+d.right+" / "+d.total+(d.run>1?"   🔥 x"+d.run:"")));
+  if(d.next===null){var st=d.right===d.total?3:d.right>=d.total*0.7?2:1,row=el("div","stars");for(var k=0;k<3;k++){var sp=el("span",k<st?"on":"","★");sp.style.animationDelay=k*.25+"s";row.appendChild(sp)}add(c,row,el("p","center","+"+d.score+" ball · eng uzun ketma-ketlik: "+d.top));if(st>1)party();return}
+  var chip=el("div","chip",d.next),bins=el("div","bins");
+  d.bins.forEach(function(name,k){var parts=name.split(" "),b=btn("","bin",function(){if(busy)return;busy=true;
+    api("sort",{n:n,k:d.made,bin:k}).then(function(r){var good=bins.children[r.last.right],a=chip.getBoundingClientRect(),z=good.getBoundingClientRect();
+     b.classList.add(r.last.ok?"hit":"miss");if(!r.last.ok){good.classList.add("hit");chip.classList.add("shake")}
+     setTimeout(function(){chip.classList.remove("shake");chip.style.transform="translate("+(z.left+z.width/2-a.left-a.width/2)+"px,"+(z.top+z.height/2-a.top-a.height/2)+"px) scale(.2)";chip.style.opacity="0"},r.last.ok?80:600);
+     setTimeout(function(){busy=false;draw(r)},r.last.ok?650:1300)}).catch(function(e){busy=false;oops(e)})});
+   add(b,el("span","big",parts[0]),el("b",null,parts.slice(1).join(" ")));bins.appendChild(b)});
+  add(c,chip,el("p","center mut","Kartani to‘g‘ri savatga yuboring 👇"),bins)}
+ api("sort",{n:n}).then(draw).catch(oops)}
+var VIEW={
+ sort:function(box,d,n){sortGame(box,n)},
+ wallet:function(box,d,n){walletView(box,n)},
+ life:function(box,d,n){lifeView(box,n)},
+ talk:function(box,d,n){box.appendChild(talkCard(n,false))},
+ city:function(box,d,n){stage(box,n)},
+ scheme:function(box,d,n){scheme(box,n)},
+ theory:function(box,d,n){theory(box,n)},
+ lec:function(box,d,n){d.lec.forEach(function(x,k){var c=card(x[0]);var note=el("div","info");note.hidden=true;add(c,rich(x[1],note),note);var more=btn("🤔 Soddaroq tushuntir","more",function(){more.remove();c.appendChild(simple(n,k))});var q=btn("❓ Tushunmadim","more",function(){q.disabled=true;api("ask",{n:n,k:k}).then(function(){q.textContent="✅ Ustozga yetkazildi"}).catch(oops)});add(c,more,q);box.appendChild(c)});if(!d.done){var b=btn("O‘qib chiqdim (+10 ball)","primary",function(){b.disabled=true;send(n,"lec",null,box,function(){topic(n,"test")})});box.appendChild(b)}},
+ cards:function(box,d,n){d.cards.forEach(function(x){var b=btn(x[0]+"  👆","card opt",function(){b.textContent=b.textContent===x[1]?x[0]+"  👆":x[1]});box.appendChild(b)});box.appendChild(btn("Testga o‘tish →","primary",function(){topic(n,"test")}))},
+ test:function(box,d,n){if(closed(box,d)){bonusCard(box,n);return}var ans=[],cs=d.qs.map(function(q,k){var c=card((k+1)+". "+q.q);question(c,q.o,function(o){ans[k]=o});box.appendChild(c);return c});
+  var note=el("p","head","Diqqat: javob bir marta yuboriladi."),b=btn("Javoblarni yuborish","primary",function(){if(ans.filter(Boolean).length<d.qs.length){note.textContent="Hamma savolga javob bering 🙂";return}b.disabled=true;
+   send(n,"test",ans,box,function(r){r.info.forEach(function(x,k){cs[k].querySelectorAll(".opt").forEach(function(o){o.disabled=true;if(o.textContent===x.right)o.classList.add("ok");else if(o.textContent===ans[k])o.classList.add("no")});cs[k].appendChild(el("p","mut",x.e))});b.remove();note.remove();box.appendChild(result(r));bonusCard(box,n);box.appendChild(btn("Hamyon qaroriga o‘tish →","primary",function(){topic(n,"wallet")}))})});add(box,note,b)},
+ "case":function(box,d,n){if(closed(box,d))return;var k=d.k,ans,c=card("💼 "+k.t);add(c,el("p",null,k.s),el("h3",null,k.q));question(c,k.o,function(o){ans=o});
+  var b=btn("Qarorimni yuborish","primary",function(){if(!ans)return;b.disabled=true;send(n,"case",ans,box,function(r){c.querySelectorAll(".opt").forEach(function(o){o.disabled=true;if(o.textContent===r.info[0].right)o.classList.add("ok")});c.appendChild(el("p","mut",r.info[0].e));b.remove();box.appendChild(result(r))})});add(c,b);box.appendChild(c)},
+ task:function(box,d,n){if(closed(box,d))return;var c=card("🧮 Sizning variantingiz"),i=el("input"),msg=el("p","mut","Urinishlar: "+d.left+". Har xato urinish ballni kamaytiradi.");i.placeholder="Javob (raqam)";i.inputMode="decimal";
+  var b=btn("Tekshirish","primary",function(){if(!i.value.trim())return;b.disabled=true;send(n,"task",i.value,box,function(r){var x=r.info[0];if(x.ok||!r.left){box.appendChild(result(r));if(x.e)box.appendChild(el("div","card",x.e))}else{b.disabled=false;msg.textContent="Noto‘g‘ri. Yana "+r.left+" ta urinish bor 💪"}})});add(c,el("p",null,d.q),i,b,msg);box.appendChild(c)},
+ game:function(box,d,n){if(closed(box,d))return;var pair=[],cur=0,c=card("🎮 Juftini toping"),tip=el("p","mut"),terms=el("div","tabs"),defs=el("div");
+  function draw(){terms.textContent="";defs.textContent="";d.terms.forEach(function(t,k){terms.appendChild(btn(t+(pair[k]?" ✓":""),k===cur?"sel":"",function(){cur=k;draw()}))});tip.textContent="«"+d.terms[cur]+"» uchun ta’rifni tanlang:";
+   d.defs.forEach(function(x){defs.appendChild(btn(x,"opt"+(pair[cur]===x?" sel":""),function(){pair=pair.map(function(y){return y===x?undefined:y});pair[cur]=x;var nx=d.terms.findIndex(function(_,k){return !pair[k]});if(nx>=0)cur=nx;draw()}))})}
+  var b=btn("Tekshirish","primary",function(){if(d.terms.some(function(_,k){return !pair[k]}))return;b.disabled=true;send(n,"game",pair,box,function(r){var x=result(r);x.appendChild(el("p","mut",r.info[0].e));box.textContent="";box.appendChild(x)})});add(c,terms,tip,defs,b);box.appendChild(c);draw()}
+};
+function table(rows){var t=el("table");rows.forEach(function(r){var tr=el("tr",r.me?"me":"");r.cells.forEach(function(v){tr.appendChild(el("td",null,v))});t.appendChild(tr)});return t}
+function rank(){stopAll();api("state").then(function(s){var c=card();c.appendChild(table(s.rank.map(function(x,i){return {me:x.me,cells:[["🥇","🥈","🥉"][i]||i+1,x.name,x.ball+" ⭐"]}})));show(head("🏆 Guruh reytingi",s.me.g),c)}).catch(oops)}
+function teacher(){stopAll();var c=card("👨‍🏫 O‘qituvchi paneli"),P=el("input"),msg=el("p","mut",window.DEMO?"Sinov paroli: demo":"");P.type="password";P.placeholder="Parol";
+ add(c,P,btn("Kirish","primary",function(){api("teacher",{pass:P.value}).then(function(r){var groups={};r.rows.forEach(function(x){(groups[x.g]=groups[x.g]||[]).push(x)});show(head("📊 Natijalar",r.rows.length+" talaba"),btn("← Orqaga","",home));var nz=card("📝 Nazorat"),open=r.examOpen,nb=btn("","primary",function(){api("nzset",{pass:P.value,open:!open}).then(function(x){open=x.open;lab()}).catch(oops)});function lab(){nb.textContent=open?"🟢 Ochiq. Yopish":"🔒 Yopiq. Ochish"}lab();nz.appendChild(nb);app.appendChild(nz);
+ var wc=card("🔎 Qaror ortida: fikrlar taqsimoti");r.why.forEach(function(v,k){if(v.n)wc.appendChild(el("p",null,WHY[k].t+" “"+WHY[k].o[0]+"”: oldin "+v.first+"/"+v.n+(v.an?", keyin "+v.after+"/"+v.an:"")))});if(wc.children.length>1)app.appendChild(wc);
+ var pc=card("🏁 Yakuniy test"),popen=r.postOpen,pb=btn("","primary",function(){api("postset",{pass:P.value,open:!popen}).then(function(x){popen=x.open;plab()}).catch(oops)});function plab(){pb.textContent=popen?"🟢 Ochiq. Yopish":"🔒 Yopiq. Ochish"}plab();pc.appendChild(pb);
+ var both=r.rows.filter(function(x){return x.pre!==null&&x.post!==null}),avg=function(k){return (Math.round(both.reduce(function(a,x){return a+x[k]},0)/both.length*10)/10)};
+ pc.appendChild(el("p",null,both.length?"Ikkalasini topshirgan "+both.length+" talaba. O‘rtacha: oldin "+avg("pre")+" / 10, keyin "+avg("post")+" / 10.":"Ikkala testni topshirgan talaba hali yo‘q."));app.appendChild(pc);Object.keys(TALK).forEach(function(n){app.appendChild(talkCard(Number(n),true))});r.pending.forEach(function(x){var k=card("📝 "+x.n+"-mavzu · "+x.name);k.appendChild(el("p",null,x.text));[["✅ Tasdiqlash (+20)",true],["❌ Rad etish",false]].forEach(function(o){k.appendChild(btn(o[0],"opt",function(){k.querySelectorAll("button").forEach(function(b){b.disabled=true});api("approve",{pass:P.value,sid:x.sid,n:x.n,ok:o[1]}).then(function(){k.appendChild(el("p","mut","Saqlandi"))}).catch(oops)}))});app.appendChild(k)});if(r.hard.length){var h=card("❓ Talabalar tushunmagan joylar");h.appendChild(table(r.hard.map(function(x){return {cells:[x[0],x[1]+" talaba"]}})));app.appendChild(h)}
+   Object.keys(groups).sort().forEach(function(g){var k=card(g);k.appendChild(table(groups[g].map(function(x,i){var by=Object.keys(x.by).map(function(n){return (n==="0"?"Nazorat":n+"-mavzu")+": "+x.by[n]}).join(", ");return {cells:[i+1,x.name+" (kod "+x.pin+")",by||"—","majburiy "+x.req+" · bilim "+x.total+" · o‘yin "+x.xp+" · test "+(x.pre===null?"—":x.pre)+" → "+(x.post===null?"—":x.post)]}})));app.appendChild(k)})}).catch(function(e){msg.textContent=String(e.message||e).replace(/^Error: /,"")})}),msg);
+ show(c,btn("← Orqaga","",home))}
+document.getElementById("nHome").onclick=home;document.getElementById("nRank").onclick=rank;document.getElementById("nCity").onclick=city;home();
+</script>
+<style>
+.tabs{flex-wrap:wrap;overflow:visible}.tabs button{white-space:normal}
+.lk{opacity:.45}
+#busy,#toast{position:fixed;left:0;right:0;z-index:99;text-align:center;font-weight:700;padding:10px;display:none}
+#busy{top:0;background:#ffc83d;color:#10244d}#toast{bottom:84px;background:#10244d;color:#fff}
+body.wait button{pointer-events:none}
+</style>
+<div id="busy">⏳ Yuklanmoqda…</div><div id="toast"></div>
+<script>
+(function(){
+var waiting=0,pass="",openN=0,cur=0,tt;
+var GOAL="🎯 Yil maqsadi: inflyatsiya 10% dan, ishsizlik 10% dan, davlat qarzi 150 mlrd dan oshmasin.";
+function busy(d){waiting+=d;document.getElementById("busy").style.display=waiting>0?"block":"none";document.body.classList.toggle("wait",waiting>0)}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(function(){t.style.display="none"},3500)}
+function mark(n,part,v){var t=ST&&ST.topics[n-1];if(t&&t.done[part]==null)t.done[part]=v||0}
+var api0=api;
+api=function(a,p){busy(1);return api0(a,p).then(function(r){busy(-1);
+ if(a==="submit")mark(p.n,p.part,r.ball);
+ if(a==="wmove")mark(p.n,"w"+p.k,r.ball);
+ if(a==="sort"&&r.next===null)mark(p.n,"sort",r.score);
+ if(a==="move")r.log=r.log.map(function(s){return s.replace("qarz foizi","shu chorak uchun qarz foizi")});
+ if(a==="teacher"){pass=p.pass;openN=r.openN||0;setTimeout(panel,50)}
+ return r},function(e){busy(-1);throw e})};
+var STEP=["Ma’ruza","Test","Hamyon","Qo‘shimcha (Keys, Masala yoki O‘yin)","Saralash"],GO=["lec","test","wallet","case","sort"];
+function level(n){var d=ST.topics[n-1].done;
+ if(d.lec==null)return 0;if(d.test==null)return 1;if(d.w0==null||d.w1==null)return 2;
+ if(d["case"]==null&&d.task==null&&d.game==null)return 3;return d.sort==null?4:5}
+function need(part){return part==="lec"?0:part==="test"?1:part==="wallet"?2:part==="sort"?4:part==="talk"?0:3}
+PARTS.forEach(function(x){if(x[0]==="sort")PARTS.push(PARTS.splice(PARTS.indexOf(x),1)[0])});
+var topic0=topic;
+topic=function(n,part){cur=n;var l=level(n);
+ if(need(part)>l){toast("🔒 Avval: "+STEP[l]);part=GO[l]}
+ window.scrollTo(0,0);topic0(n,part)};
+lifeView=function(box,n){api("life",{n:n}).then(function(d){box.textContent="";var c=card("📝 Hayotiy topshiriq");c.appendChild(el("p",null,d.q));box.appendChild(c);
+ function form(val){var t=el("textarea"),msg=el("p","mut","Namunaviy raqam ishlatsangiz ham bo‘ladi.");t.rows=7;t.value=val;t.placeholder="Xarajatlarim… Holatim… Qarorim…";
+  add(c,t,btn("Saqlash","primary",function(){if(t.value.trim().length<20){msg.textContent="Kamida bir-ikki jumla yozing 🙂";t.focus();return}
+   api(d.sent!=null?"lifeedit":"life",{n:n,text:t.value}).then(function(){toast("✅ Saqlandi");lifeView(box,n)}).catch(function(e){msg.textContent=ERR(e)})}),msg)}
+ if(d.sent==null)return form("");
+ var shown=el("p","info",d.sent);add(c,shown,el("p","mut",d.result==null?"⏳ O‘qituvchi ko‘rib chiqadi (tasdiqlansa +20 ball).":d.result?"✅ Tasdiqlandi: +20 ball":"❌ Tasdiqlanmadi. Darsda o‘qituvchi bilan ko‘rib chiqing."));
+ if(d.result==null){var b=btn("✏️ Tahrirlash","",function(){b.remove();shown.remove();form(d.sent)});c.appendChild(b)}}).catch(oops)};
+TALK[1][1]="Bugun o‘qishga kelayotib soliq puliga qilingan nimani ko‘rdingiz (yo‘l, chiroq, maktab)? Soliq yig‘ib, shunga sarflash moliyaning qaysi funksiyasi?";
+TALK[1][2]="O‘yinda maktab tomini ta’mirlash kechiktirilsa, keyin ancha qimmatga tushadi. Hayotda ham shunday bo‘lgan misol ayting: nimani kechiktirish qimmatga tushadi?";
+var MORE={1:{t:["Oddiy misol. Guruhingiz sayohatga pul yig‘moqchi. Har kim ma’lum summa beradi — pul fondi shakllanadi. Pul yo‘lkira, ovqat va chiptaga bo‘linadi — bu taqsimlash. Bir talaba cheklarni yig‘ib, hisobot beradi — bu nazorat.",
+ "Davlatda ham xuddi shunday, faqat ko‘lam katta. Soliqlar budjetga yig‘iladi, maktab, shifoxona va yo‘llarga taqsimlanadi, so‘ng sarflanishi tekshiriladi.",
+ "Shuning uchun pul va moliya bir narsa emas. Cho‘ntagingizdagi pul — vosita. Uni kim, qayerdan yig‘adi, kimga beradi va kim tekshiradi — bu munosabatlar moliyadir.",
+ "O‘zingizni tekshiring: stipendiyangizdan ijaraga pul ajratishingiz qaysi funksiyaga o‘xshaydi?"],
+ v:[["📄 O‘zbekcha: Moliya nima? (maqola)","https://uzum.uz/media/uz/moliya-nima/"],["▶ Inglizcha video: Taxes intro (Khan Academy, YouTube)","https://www.youtube.com/watch?v=L8zPRF3JsE4"],["🌐 Video manbasi: Khan Academy","https://www.khanacademy.org"],["🌐 Qo‘shimcha manba: Finlit.uz (Markaziy bank)","https://finlit.uz/oz/"]]},
+ 2:{t:[],v:[["▶ Inglizcha video: soliq — fiskal siyosat dastagi (Khan Academy)","https://youtu.be/BRXBCxKjiK8"]]}};
+var lec0=VIEW.lec;
+VIEW.lec=function(box,d,n){lec0(box,d,n);var m=MORE[n];if(!m)return;var c=card(m.t.length?"📚 Batafsilroq":"🎬 Video");
+ m.t.forEach(function(x){c.appendChild(el("p",null,x))});
+ m.v.forEach(function(x){var a=el("a",null,x[0]),p=el("p");a.href=x[1];a.target="_blank";a.rel="noopener";p.appendChild(a);c.appendChild(p)});
+ box.insertBefore(c,box.lastChild&&box.lastChild.tagName==="BUTTON"?box.lastChild:null)};
+function next(){for(var i=0;i<ST.topics.length;i++){var t=ST.topics[i];if(t.open&&t.ready&&level(t.n)<5)return {n:t.n,l:level(t.n)}}return null}
+function panel(){var old=document.getElementById("op");if(old)old.remove();var c=card("📅 Mavzularni ochish");c.id="op";
+ c.appendChild(el("p",null,"Hozir ochiq: "+openN+" ta mavzu. Darsni o‘tgach, keyingisini oching."));
+ function set(v){api("openset",{pass:pass,n:v}).then(function(r){openN=r.open;panel()}).catch(oops)}
+ if(openN<15)c.appendChild(btn("✅ "+(openN+1)+"-mavzuni ochish","primary",function(){set(openN+1)}));
+ if(openN>0)c.appendChild(btn("↩ "+openN+"-mavzuni yopish","",function(){set(openN-1)}));
+ app.insertBefore(c,app.children[2]||null)}
+function decorate(){
+ app.querySelectorAll(".tabs button").forEach(function(b){PARTS.forEach(function(x){if(cur&&b.textContent===x[1])b.classList.toggle("lk",need(x[0])>level(cur))})});
+ app.querySelectorAll("button.topic .mut").forEach(function(m){if(/da ochiladi/.test(m.textContent))m.textContent="🔒 Darsdan keyin ochiladi"});
+ var st=app.querySelector(":scope>.stats");
+ if(st&&!document.getElementById("res")){var x=next();if(x){var b=btn("▶ Davom etish: "+x.n+"-mavzu, "+STEP[x.l],"primary",function(){topic(x.n,GO[x.l])});b.id="res";app.insertBefore(b,st.nextSibling)}}
+ app.querySelectorAll("button.primary").forEach(function(b){if(b.textContent.indexOf("Qarorni tasdiqlash")===0&&!b.dataset.g){b.dataset.g=1;b.parentNode.insertBefore(el("p","info","📌 Eslatma. "+GOAL),b)}});
+ app.querySelectorAll(".card h3").forEach(function(h){if((h.textContent.indexOf("🎲")===0||/-chorak$/.test(h.textContent))&&!h.dataset.g){h.dataset.g=1;h.parentNode.insertBefore(el("p","info",GOAL),h.nextSibling)}})}
+new MutationObserver(decorate).observe(app,{childList:true,subtree:true});
+home();
+})();
+</script>
+
+<script>
+(function(){
+var old=api,pass="";
+function er(m){return function(e){m.textContent=String(e.message||e).replace(/^Error: /,"")}}
+function inp(t,type){var i=el("input");i.placeholder=t;if(type)i.type=type;return i}
+function pick(list){var s=el("select");s.style.width="100%";s.style.padding="12px";list.forEach(function(o){var x=el("option",null,o[1]);x.value=o[0];s.appendChild(x)});return s}
+window.api=function(a,p){var pw=p&&p.pass;return old(a,p).then(function(r){if(a==="teacher"){pass=pw;setTimeout(function(){admin()},80)}return r})};
+function admin(){var c=card("👥 O‘qituvchi va guruhlar"),msg=el("p","mut");app.appendChild(c);
+function run(d){d.pass=pass;msg.textContent="Kutib turing…";old("gadmin",d).then(draw).catch(er(msg))}
+function draw(r){c.textContent="";c.appendChild(el("h3",null,"👥 O‘qituvchi va guruhlar"));
+r.teachers.forEach(function(t){c.appendChild(el("p",null,t.ism+" · o‘qituvchi kodi: "+t.kod));r.groups.forEach(function(g){if(g.tid===t.id)c.appendChild(el("p","mut","↳ "+g.nom+" · talaba kodi: "+g.kod))})});
+var n=inp("O‘qituvchi ismi");add(c,n,btn("O‘qituvchi qo‘shish","",function(){run({cmd:"addT",ism:n.value})}));
+if(r.teachers.length){var gn=inp("Guruh (masalan, IQT-21)"),s=pick(r.teachers.map(function(t){return [t.id,t.ism]}));add(c,gn,s,btn("Guruh qo‘shish","",function(){run({cmd:"addG",nom:gn.value,tid:s.value})}))}
+c.appendChild(msg);msg.textContent=""}
+c.appendChild(msg);run({cmd:"list"})}
+function fan(){stopAll();nav.hidden=true;var c=card("👩‍🏫 Fan o‘qituvchisi"),k=inp("O‘qituvchi kodi","password"),msg=el("p","mut");
+add(c,k,btn("Kirish","primary",function(){open(k.value,msg)}),msg);show(c,btn("← Orqaga","",home))}
+function open(kod,msg){msg.textContent="Kutib turing…";old("tpanel",{kod:kod}).then(function(r){show(head("👩‍🏫 "+r.ism,r.groups.length+" guruh · "+r.rows.length+" talaba"),btn("← Orqaga","",home));
+r.groups.forEach(function(g){var c=card(g.nom+" · talaba kodi: "+g.kod),m=el("p","mut"),list=[];for(var i=0;i<=15;i++)list.push([i,i?i+"-mavzugacha ochiq":"Hammasi yopiq"]);
+var s=pick(list);s.value=g.open;add(c,s,btn("Saqlash","primary",function(){m.textContent="Kutib turing…";old("topen",{kod:kod,g:g.nom,n:s.value}).then(function(){m.textContent="Saqlandi"}).catch(er(m))}),m);
+r.rows.filter(function(x){return x.g===g.nom}).forEach(function(x,i){c.appendChild(el("p",null,(i+1)+". "+x.name+" (kod "+x.pin+") · majburiy "+x.req+" · bilim "+x.total+" · o‘yin "+x.xp))});app.appendChild(c)});
+r.pending.forEach(function(x){var c=card("📝 "+x.n+"-mavzu · "+x.name);c.appendChild(el("p",null,x.text));[["✅ Tasdiqlash (+20)",true],["❌ Rad etish",false]].forEach(function(o){c.appendChild(btn(o[0],"opt",function(){old("tapprove",{kod:kod,sid:x.sid,n:x.n,ok:o[1]}).then(function(){open(kod,msg)}).catch(oops)}))});app.appendChild(c)})}).catch(er(msg))}
+function tune(){var h=app.querySelector("h1");app.querySelectorAll("input").forEach(function(i){if(i.placeholder.indexOf("Guruh (")===0&&h&&h.textContent.indexOf("Moliya Lab")>=0)i.placeholder="Guruh kodi (o‘qituvchi beradi)"});
+if(h&&(h.textContent.indexOf("Salom,")===0||h.textContent.indexOf("Moliya Lab")>=0)&&!document.getElementById("fbtn")){var b=btn("👩‍🏫 Fan o‘qituvchisi","",fan);b.id="fbtn";app.appendChild(b)}}
+new MutationObserver(tune).observe(document.body,{childList:true,subtree:true});tune();
+})();
+</script>
+
+<script>
+(function(){
+var K="▶ Inglizcha video (Khan Academy): ",F=["📄 Markaziy bank: Finlit.uz","https://finlit.uz/oz/"],B=["📄 Budjet kodeksi (lex.uz)","https://lex.uz/uz/acts/-2304138"];
+var M={
+2:["Misol: oilada pul kam kelsa, xarajat qisqaradi yoki daromad izlanadi. Davlatda bu qarorlar soliq va budjet orqali qilinadi — bu fiskal siyosat.","Iqtisodiyot sustlashsa, davlat soliqni kamaytirishi yoki qurilishga ko‘proq pul ajratishi mumkin. Narxlar tez oshsa, aksincha, xarajatni tiyadi.","Savol: soliq kamaysa, sizning xarajatingiz va do‘konlar savdosi qanday o‘zgaradi?",[K+"fiskal va pul-kredit siyosati","https://www.youtube.com/watch?v=ntxMOKXHlfo"]],
+3:["Oddiy misol: siz bankka omonat qo‘yasiz, bank bu puldan tadbirkorga kredit beradi. Siz va tadbirkor uchrashmaysiz — bank vositachi.","Tizimda uch katta bo‘g‘in bor: davlat, korxona va uy xo‘jaligi. Pul ular o‘rtasida soliq, ish haqi, xarid, omonat va kredit orqali aylanadi.","Savol: oxirgi haftadagi qaysi to‘lovingiz vositachi orqali o‘tdi?",F],
+4:["Misol: 3 oyda telefon olmoqchisiz. Narxni uchga bo‘lib, har oy qancha yig‘ishni hisoblaysiz — bu reja.","Har oy rejani haqiqat bilan solishtirasiz — bu nazorat. Farq chiqsa, xarajatni yoki muddatni o‘zgartirasiz.","Korxona va davlat ham shunday ishlaydi: maqsad, reja, ijro, tekshiruv.",F],
+5:["Misol (shartli): 1 000 000 so‘mni yillik 20% ga qo‘ysangiz, 1 yildan keyin 1 200 000, 2 yildan keyin 1 440 000 so‘m bo‘ladi. Foizga ham foiz hisoblanadi.","Teskari savol: 2 yildan keyingi 1 440 000 so‘m bugun qanchaga teng? Javob: 1 000 000 so‘m. Bu diskontlash.","Eslab qoling: kelajakka borishda ko‘paytiramiz, bugunga qaytishda bo‘lamiz.",[K+"pulning vaqt qiymati","https://www.youtube.com/watch?v=733mgqrzNKs"]],
+6:["Misol: guruh pulini yig‘gan talaba chek ko‘rsatadi. Chek yo‘q bo‘lsa, savol tug‘iladi. Davlat pulida ham har bir to‘lov hujjat bilan tasdiqlanadi.","Nazorat jazolash uchun emas, xatoni oldini olish uchun ham kerak. Shuning uchun uni xarajatdan oldin boshlash foydali.","Savol: kvitansiyani saqlash qaysi nazorat turiga yordam beradi?",B],
+7:["Davlat budjeti — mamlakatning bir yillik daromad va xarajat rejasi. Unga asosan soliqlar tushadi.","Siz xarid qilganda narx ichida soliq ham bo‘lishi mumkin. Demak, budjetga deyarli har kim hissa qo‘shadi.","Xarajat daromaddan ko‘p bo‘lsa, farq qarz yoki boshqa manbalar hisobiga qoplanadi.",["📊 Ochiq budjet portali","https://openbudget.uz"]],
+8:["Budjet bitta hamyon emas: respublika, Qoraqalpog‘iston va mahalliy budjetlar bor.","Ayrim hududda soliq ko‘p yig‘iladi, ayrimida kam. Maktab va shifoxona hamma joyda ishlashi uchun yuqori budjetdan transfert beriladi.","Savol: tumaningizdagi maktab qaysi budjetdan moliyalashtirilishini bilasizmi?",B],
+9:["Maqsadli jamg‘arma — “faqat shu ish uchun” ajratilgan konvert. Masalan, pensiya uchun yig‘ilgan pul pensiyaga sarflanadi.","Ishlayotganlar ko‘p bo‘lsa, jamg‘armaga tushum ko‘p bo‘ladi. Pensionerlar nisbati oshsa, yuk ortadi.",["📊 Budjet va jamg‘armalar ijrosi hisobotlari","https://gov.uz/oz/imv/sections/view/8903"]],
+10:["Davlatga daromaddan ko‘proq pul kerak bo‘lsa, qarz oladi: aholidan obligatsiya orqali yoki xorijdan.","Qarzni foizi bilan qaytarish kerak. Yo‘l yoki elektr stansiyasi daromad keltirsa, qarz oqlanishi mumkin.","Savol: kredit olib to‘y qilish bilan uskuna olishning farqi nimada?",["📄 “Davlat qarzi to‘g‘risida” qonun (lex.uz)","https://lex.uz/uz/acts/-6446817"]],
+11:["Avval daromadni yozing, keyin majburiy xarajatni, so‘ng jamg‘armani. Qolgani — ixtiyoriy xarajat.","Misol (shartli): daromad 4 000 000, kredit to‘lovi 1 000 000 so‘m bo‘lsa, qarz yuki 25%.","Jamg‘armani oy oxirida emas, pul kelgan kuni ajratsangiz, osonroq yig‘iladi.",[K+"moliyaviy savodxonlik","https://youtu.be/szUhmDH98oQ"],F],
+12:["Misol (shartli): 100 kishi 50 000 so‘mdan to‘lasa, 5 000 000 so‘mlik fond bo‘ladi. Kimdir zarar ko‘rsa, qoplama shu fonddan beriladi.","Sug‘urta zararni yo‘q qilmaydi, uni ko‘pchilikka bo‘lib yuboradi.","Shartnomani imzolashdan oldin uch narsani o‘qing: nima qoplanadi, nima qoplanmaydi, franshiza qancha.",F],
+13:["Aksiya olsangiz — kompaniyaga sherik bo‘lasiz. Obligatsiya olsangiz — unga qarz berasiz.","Misol (shartli): omonat 20%, inflyatsiya 10% bo‘lsa, xarid qobiliyatingiz taxminan 10% oshadi.","Juda yuqori va “kafolatlangan” daromad va’dasi — firibgarlik belgisi bo‘lishi mumkin.",F],
+14:["Balans — ma’lum kundagi surat: nimangiz bor va u kimning hisobiga olingan.","Misol (shartli): aktiv 100 mln, majburiyat 60 mln so‘m. Xususiy kapital 40 mln so‘m.","Foyda bor, lekin pul yo‘q bo‘lishi mumkin: mijoz hali to‘lamagan bo‘lsa. Shuning uchun likvidlik ham tekshiriladi."],
+15:["Siz xorijdan telefon olsangiz — import. Xorijliklar bizning mahsulotni olsa — eksport.","Misol (shartli): 1 $ = 10 000 so‘m bo‘lsa, 100 $ lik tovar 1 000 000 so‘m. Kurs 11 000 bo‘lsa, 1 100 000 so‘m.",[K+"valyuta ayirboshlash","https://www.youtube.com/watch?v=itoNb1lb5hY"],[K+"to‘lov balansi","https://youtu.be/dirBYVjDk7A"]]
+};
+var prev=VIEW.lec;
+VIEW.lec=function(box,d,n){prev(box,d,n);var m=M[n];if(!m)return;var c=card("📚 Oddiyroq tushuntirish");
+m.forEach(function(x){var p=el("p");if(typeof x==="string")p.textContent=x;else{var a=el("a",null,x[0]);a.href=x[1];a.target="_blank";a.rel="noopener";p.appendChild(a)}c.appendChild(p)});
+var last=box.lastChild;box.insertBefore(c,last&&last.tagName==="BUTTON"?last:null)};
+function tb(){var h=app.querySelector("h1");if(h&&h.textContent.indexOf("Salom,")===0&&!document.getElementById("tbtn")){var b=btn("👨‍🏫 O‘qituvchi","",teacher);b.id="tbtn";app.appendChild(b)}}
+new MutationObserver(tb).observe(document.body,{childList:true,subtree:true});tb();
+})();
+</script>
+
+</body>
+</html>
