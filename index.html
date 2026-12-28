@@ -161,7 +161,7 @@ PARTS.splice(3,0,PARTS.pop());
 var timers=[];
 function stopAll(){timers.forEach(clearInterval);timers=[];if(window.speechSynthesis)speechSynthesis.cancel()}
 function topic(n,part){stopAll();var free=part==="scheme"||part==="theory"||part==="city"||part==="wallet"||part==="life"||part==="talk"||part==="sort";(free?Promise.resolve({}):api("get",{n:n,part:part})).then(function(d){
- var tabs=el("div","tabs"),extra=el("div","tabs"),isX=["lec","test","wallet"].indexOf(part)<0;PARTS.filter(function(p){return p[0]==="theory"?!!THEORY[n]:p[0]==="city"?[1,5,7].indexOf(n)>=0:true}).forEach(function(p,j){(j<3?tabs:extra).appendChild(btn(p[1],p[0]===part?"sel":"",function(){topic(n,p[0])}))});
+ var tabs=el("div","tabs sec"),extra=el("div","tabs sec x"),isX=["lec","test","wallet"].indexOf(part)<0;PARTS.filter(function(p){return p[0]==="theory"?!!THEORY[n]:p[0]==="city"?[1,5,7].indexOf(n)>=0:true}).forEach(function(p,j){(j<3?tabs:extra).appendChild(btn(p[1],p[0]===part?"sel":"",function(){topic(n,p[0])}))});
  extra.hidden=!isX;tabs.appendChild(btn("⭐ Qo‘shimcha",isX?"sel":"",function(){extra.hidden=!extra.hidden}));var both=el("div");add(both,tabs,extra);
  var box=el("div");show(head(n+"-mavzu",ST.topics[n-1].name),art(n),el("p","head","Majburiy (≈20 daqiqa): Ma’ruza → Test → Hamyon. ⭐ qo‘shimcha."),both,box);VIEW[part](box,d,n)}).catch(oops)}
 function send(n,part,ans,box,then){api("submit",{n:n,part:part,ans:ans}).then(function(r){if(r.ball===r.max||(part==="task"&&r.ball))party();then(r)}).catch(oops)}
@@ -489,7 +489,7 @@ var VIEW={
  "case":function(box,d,n){if(closed(box,d))return;var k=d.k,ans,c=card("💼 "+k.t);add(c,el("p",null,k.s),el("h3",null,k.q));question(c,k.o,function(o){ans=o});
   var b=btn("Qarorimni yuborish","primary",function(){if(!ans)return;b.disabled=true;send(n,"case",ans,box,function(r){c.querySelectorAll(".opt").forEach(function(o){o.disabled=true;if(o.textContent===r.info[0].right)o.classList.add("ok")});c.appendChild(el("p","mut",r.info[0].e));b.remove();box.appendChild(result(r))})});add(c,b);box.appendChild(c)},
  task:function(box,d,n){if(closed(box,d))return;var c=card("🧮 Sizning variantingiz"),i=el("input"),msg=el("p","mut","Urinishlar: "+d.left+". Har xato urinish ballni kamaytiradi.");i.placeholder="Javob (raqam)";i.inputMode="decimal";
-  var b=btn("Tekshirish","primary",function(){if(!i.value.trim())return;b.disabled=true;send(n,"task",i.value,box,function(r){var x=r.info[0];if(x.ok||!r.left){box.appendChild(result(r));if(x.e)box.appendChild(el("div","card",x.e))}else{b.disabled=false;msg.textContent="Noto‘g‘ri. Yana "+r.left+" ta urinish bor 💪"}})});add(c,el("p",null,d.q),i,b,msg);box.appendChild(c)},
+  var b=btn("Tekshirish","primary",function(){if(!i.value.trim())return;b.disabled=true;send(n,"task",i.value,box,function(r){var x=r.info[0];if(x.ok||!r.left){msg.textContent="";box.appendChild(result(r));if(x.e)box.appendChild(el("div","card",x.e))}else{b.disabled=false;msg.textContent="Noto‘g‘ri. Yana "+r.left+" ta urinish bor 💪"}})});add(c,el("p",null,d.q),i,b,msg);box.appendChild(c)},
  game:function(box,d,n){if(closed(box,d))return;var pair=[],cur=0,c=card("🎮 Juftini toping"),tip=el("p","mut"),terms=el("div","tabs"),defs=el("div");
   function draw(){terms.textContent="";defs.textContent="";d.terms.forEach(function(t,k){terms.appendChild(btn(t+(pair[k]?" ✓":""),k===cur?"sel":"",function(){cur=k;draw()}))});tip.textContent="«"+d.terms[cur]+"» uchun ta’rifni tanlang:";
    d.defs.forEach(function(x){defs.appendChild(btn(x,"opt"+(pair[cur]===x?" sel":""),function(){pair=pair.map(function(y){return y===x?undefined:y});pair[cur]=x;var nx=d.terms.findIndex(function(_,k){return !pair[k]});if(nx>=0)cur=nx;draw()}))})}
@@ -502,13 +502,13 @@ function teacher(){stopAll();var c=card("👨‍🏫 O‘qituvchi paneli"),P=el(
  var wc=card("🔎 Qaror ortida: fikrlar taqsimoti");r.why.forEach(function(v,k){if(v.n)wc.appendChild(el("p",null,WHY[k].t+" “"+WHY[k].o[0]+"”: oldin "+v.first+"/"+v.n+(v.an?", keyin "+v.after+"/"+v.an:"")))});if(wc.children.length>1)app.appendChild(wc);
  var pc=card("🏁 Yakuniy test"),popen=r.postOpen,pb=btn("","primary",function(){api("postset",{pass:P.value,open:!popen}).then(function(x){popen=x.open;plab()}).catch(oops)});function plab(){pb.textContent=popen?"🟢 Ochiq. Yopish":"🔒 Yopiq. Ochish"}plab();pc.appendChild(pb);
  var both=r.rows.filter(function(x){return x.pre!==null&&x.post!==null}),avg=function(k){return (Math.round(both.reduce(function(a,x){return a+x[k]},0)/both.length*10)/10)};
- pc.appendChild(el("p",null,both.length?"Ikkalasini topshirgan "+both.length+" talaba. O‘rtacha: oldin "+avg("pre")+" / 10, keyin "+avg("post")+" / 10.":"Ikkala testni topshirgan talaba hali yo‘q."));app.appendChild(pc);Object.keys(TALK).forEach(function(n){app.appendChild(talkCard(Number(n),true))});r.pending.forEach(function(x){var k=card("📝 "+x.n+"-mavzu · "+x.name);k.appendChild(el("p",null,x.text));[["✅ Tasdiqlash (+20)",true],["❌ Rad etish",false]].forEach(function(o){k.appendChild(btn(o[0],"opt",function(){k.querySelectorAll("button").forEach(function(b){b.disabled=true});api("approve",{pass:P.value,sid:x.sid,n:x.n,ok:o[1]}).then(function(){k.appendChild(el("p","mut","Saqlandi"))}).catch(oops)}))});app.appendChild(k)});if(r.hard.length){var h=card("❓ Talabalar tushunmagan joylar");h.appendChild(table(r.hard.map(function(x){return {cells:[x[0],x[1]+" talaba"]}})));app.appendChild(h)}
-   Object.keys(groups).sort().forEach(function(g){var k=card(g);k.appendChild(table(groups[g].map(function(x,i){var by=Object.keys(x.by).map(function(n){return (n==="0"?"Nazorat":n+"-mavzu")+": "+x.by[n]}).join(", ");return {cells:[i+1,x.name+" (kod "+x.pin+")",by||"—","majburiy "+x.req+" · bilim "+x.total+" · o‘yin "+x.xp+" · test "+(x.pre===null?"—":x.pre)+" → "+(x.post===null?"—":x.post)]}})));app.appendChild(k)})}).catch(function(e){msg.textContent=String(e.message||e).replace(/^Error: /,"")})}),msg);
+ pc.appendChild(el("p",null,both.length?"Ikkalasini topshirgan "+both.length+" talaba. O‘rtacha: oldin "+avg("pre")+" / 10, keyin "+avg("post")+" / 10.":"Ikkala testni topshirgan talaba hali yo‘q."));app.appendChild(pc);var tk=card("💬 Muhokama savollari"),dt=el("details");dt.appendChild(el("summary",null,"15 mavzu: ochish"));Object.keys(TALK).forEach(function(n){dt.appendChild(talkCard(Number(n),true))});tk.appendChild(dt);app.appendChild(tk);r.pending.forEach(function(x){var k=card("📝 "+x.n+"-mavzu · "+x.name);k.appendChild(el("p",null,x.text));[["✅ Tasdiqlash (+20)",true],["❌ Rad etish",false]].forEach(function(o){k.appendChild(btn(o[0],"opt",function(){k.querySelectorAll("button").forEach(function(b){b.disabled=true});api("approve",{pass:P.value,sid:x.sid,n:x.n,ok:o[1]}).then(function(){k.appendChild(el("p","mut","Saqlandi"))}).catch(oops)}))});app.appendChild(k)});if(r.hard.length){var h=card("❓ Talabalar tushunmagan joylar");h.appendChild(table(r.hard.map(function(x){return {cells:[x[0],x[1]+" talaba"]}})));app.appendChild(h)}
+   Object.keys(groups).sort().forEach(function(g){var k=card(g);groups[g].forEach(function(x,i){var d=el("details");d.appendChild(el("summary",null,(i+1)+". "+x.name+" (kod "+x.pin+")"));d.appendChild(el("p",null,"majburiy "+x.req+" · bilim "+x.total+" · o‘yin "+x.xp+" · test "+(x.pre===null?"—":x.pre)+" → "+(x.post===null?"—":x.post)));d.appendChild(el("p","mut",Object.keys(x.by).map(function(n){return (n==="0"?"Nazorat":n+"-mavzu")+": "+x.by[n]}).join(", ")||"Hali ball yo‘q"));k.appendChild(d)});app.appendChild(k)})}).catch(function(e){msg.textContent=String(e.message||e).replace(/^Error: /,"")})}),msg);
  show(c,btn("← Orqaga","",home))}
 document.getElementById("nHome").onclick=home;document.getElementById("nRank").onclick=rank;document.getElementById("nCity").onclick=city;home();
 </script>
 <style>
-.tabs{flex-wrap:wrap;overflow:visible}.tabs button{white-space:normal}
+.tabs{flex-wrap:wrap;overflow:visible}.tabs button{white-space:normal}.tabs[hidden]{display:none!important}.tabs.sec{display:grid;grid-template-columns:1fr 1fr}.tabs.sec.x{grid-template-columns:1fr 1fr 1fr}.tabs.sec button{padding:7px 4px;font-size:13px}details summary{cursor:pointer;font-weight:700;padding:6px 0}
 .lk{opacity:.45}
 #busy,#toast{position:fixed;left:0;right:0;z-index:99;text-align:center;font-weight:700;padding:10px;display:none}
 #busy{top:0;background:#ffc83d;color:#10244d}#toast{bottom:84px;background:#10244d;color:#fff}
@@ -562,7 +562,7 @@ VIEW.lec=function(box,d,n){lec0(box,d,n);var m=MORE[n];if(!m)return;var c=card(m
  box.insertBefore(c,box.lastChild&&box.lastChild.tagName==="BUTTON"?box.lastChild:null)};
 function next(){for(var i=0;i<ST.topics.length;i++){var t=ST.topics[i];if(t.open&&t.ready&&level(t.n)<5)return {n:t.n,l:level(t.n)}}return null}
 function panel(){var old=document.getElementById("op");if(old)old.remove();var c=card("📅 Mavzularni ochish");c.id="op";
- c.appendChild(el("p",null,"Hozir ochiq: "+openN+" ta mavzu. Darsni o‘tgach, keyingisini oching."));
+ c.appendChild(el("p",null,"Hozir ochiq: "+openN+" ta mavzu. Bu faqat guruhsiz talabalar uchun. Guruhlarga mavzuni fan o‘qituvchisi ochadi."));
  function set(v){api("openset",{pass:pass,n:v}).then(function(r){openN=r.open;panel()}).catch(oops)}
  if(openN<15)c.appendChild(btn("✅ "+(openN+1)+"-mavzuni ochish","primary",function(){set(openN+1)}));
  if(openN>0)c.appendChild(btn("↩ "+openN+"-mavzuni yopish","",function(){set(openN-1)}));
@@ -586,7 +586,7 @@ function er(m){return function(e){m.textContent=String(e.message||e).replace(/^E
 function inp(t,type){var i=el("input");i.placeholder=t;if(type)i.type=type;return i}
 function pick(list){var s=el("select");s.style.width="100%";s.style.padding="12px";list.forEach(function(o){var x=el("option",null,o[1]);x.value=o[0];s.appendChild(x)});return s}
 window.api=function(a,p){var pw=p&&p.pass;return old(a,p).then(function(r){if(a==="teacher"){pass=pw;setTimeout(function(){admin()},80)}return r})};
-function admin(){var c=card("👥 O‘qituvchi va guruhlar"),msg=el("p","mut");app.appendChild(c);
+function admin(){var c=card("👥 O‘qituvchi va guruhlar"),msg=el("p","mut");app.insertBefore(c,app.querySelector(":scope>.card"));
 function run(d){d.pass=pass;msg.textContent="Kutib turing…";old("gadmin",d).then(draw).catch(er(msg))}
 function draw(r){c.textContent="";c.appendChild(el("h3",null,"👥 O‘qituvchi va guruhlar"));
 r.teachers.forEach(function(t){c.appendChild(el("p",null,t.ism+" · o‘qituvchi kodi: "+t.kod));r.groups.forEach(function(g){if(g.tid===t.id)c.appendChild(el("p","mut","↳ "+g.nom+" · talaba kodi: "+g.kod))})});
